@@ -1,5 +1,5 @@
 {
-  "version": "0.5.1",
+  "version": "0.11.0",
   "files": [
     {
       "path": ".gitignore",
@@ -7,14 +7,14 @@
       "bytes": 72
     },
     {
-      "path": "README.md",
-      "sha256": "40f18690b5ba3b3d081c730c7a1445d499eed5463ea9a39fa2671a3c83af6bb3",
-      "bytes": 1548
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
     },
     {
-      "path": "SNAPPER_REVIEW.md",
-      "sha256": "0ed5837745b1f568cf2d43b86b06620bd6455cfbca955439a9ce684f3a7b0592",
-      "bytes": 2758
+      "path": "README.md",
+      "sha256": "e76b5a4566a70c37e47d1102eb99bcc28c004d743e56aedc43195bb69d5fcb8c",
+      "bytes": 1371
     },
     {
       "path": "products/proofofaudits/frontend/public/logos/proofofaudits-mark.svg",
@@ -22,39 +22,89 @@
       "bytes": 1334
     },
     {
+      "path": "products/proofofaudits/proof-before-sign/snap/README.md",
+      "sha256": "6f8bcb58130eb47c75d529fadf1c2d35f504bf89dbf25cbd74799bdb749aec71",
+      "bytes": 404
+    },
+    {
       "path": "products/proofofaudits/proof-before-sign/snap/development-trust.json",
       "sha256": "705e3875cb174e93bf6fd094be04b2aa1c8ef8f43c16314bf482a4ebdf669828",
       "bytes": 546
     },
     {
-      "path": "products/proofofaudits/proof-before-sign/snap/dist/bundle.js",
-      "sha256": "386938ddb53cdac0b0157ab51e9125f1b18ae53cbf3ef0893340876157eb2c11",
-      "bytes": 175491
-    },
-    {
-      "path": "products/proofofaudits/proof-before-sign/snap/images/icon.svg",
-      "sha256": "17cda5ce3df3912691b0ed200a5f5cb04d247b55d3742beea9d45a272172b19c",
-      "bytes": 1334
-    },
-    {
       "path": "products/proofofaudits/proof-before-sign/snap/package-lock.json",
-      "sha256": "f6311e249902ca7b1757bc5abf9a4946aeda88a1e1f16dc89b7cabb982769ee2",
-      "bytes": 289130
+      "sha256": "dff744f2a8cbd3a1e0d98064d6e1b028e2a5d8eb514cddce797a172165731312",
+      "bytes": 295358
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/package.json",
-      "sha256": "a06f900c5e5054e24a0bac0f8f76377f171a05935d7d91da81af1a68c2028142",
-      "bytes": 670
+      "sha256": "03aea9d92f5b50f6666d9638a340a3e5f06fee475f04265250cefc634adece53",
+      "bytes": 1158
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/assets/LICENSE-Apache-2.0.txt",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/assets/empty-bundle.js",
+      "sha256": "bcbc71e699e51eb1a3505d9a63832fddc74df60e72c0f75f19e4a4c2c5c3b8ca",
+      "bytes": 146
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/scripts/build.mjs",
-      "sha256": "86d403df43d2cfb647719452e3944173a0268b73211d76e39047249178135776",
-      "bytes": 4389
+      "sha256": "053ce032b563cf66f0b15dd9afc5b4e042ddbefe5fc8bd073cfd488a9ad7b1b3",
+      "bytes": 11576
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/bundle-audit.mjs",
+      "sha256": "fcb1bac0588c915ce67dec418f8a8f78bece61ba3d2f6ad06da715f5e4462471",
+      "bytes": 5683
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/check-manifest.mjs",
+      "sha256": "84a24e1ae083507ace615d3205fe95282e40888a16bbc9c65364f0934176e931",
+      "bytes": 3843
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/checksum.mjs",
+      "sha256": "6e60df57fb85ba29a9079aad12a267d05fd59724d938c4ad04f18bcf2db35407",
+      "bytes": 734
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/live-mainnet-check.mjs",
+      "sha256": "a7a303c6b932e6525d5466e7b20909778ce93b8931b6a3f669210aea119cccdc",
+      "bytes": 9573
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/scripts/prepare-release.mjs",
-      "sha256": "155c18d9ce8ccb5994f7df3e0ea9bc7d531d1f91863935779a3a5e4dad8006db",
-      "bytes": 5123
+      "sha256": "4c3ae8c1f272076ece17a1b8a375fc196c4214a75c2ab93924189e163cfe57c0",
+      "bytes": 10078
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/real-task6/task6-server.ts",
+      "sha256": "d2d99245225ac42a21dfe99b5ad0b981efaee5630c9b820e7bb7dc016a4f2081",
+      "bytes": 3797
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/release-permissions.json",
+      "sha256": "73516f15b9e7df657ec8a9e0bee969628e8e396c218004039df4ab666c94f285",
+      "bytes": 276
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/release-stage.mjs",
+      "sha256": "33435a6f5dd5f4ae2757333725cd1966e4e2df642d564d8625653b3b53100ae9",
+      "bytes": 3776
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/run-real-task6-integration.mjs",
+      "sha256": "6f146f2105bfc5399ddaf5485e3dec81285bf07d4ae6e3ee57c6fbce5717f1fb",
+      "bytes": 5513
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/secret-scan.mjs",
+      "sha256": "4357172168a0d8bc31faf3465f89bc38e20bba624a2e8e2b8f5d996cef1dbb60",
+      "bytes": 2485
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/scripts/serve.mjs",
@@ -62,24 +112,269 @@
       "bytes": 2249
     },
     {
+      "path": "products/proofofaudits/proof-before-sign/snap/scripts/snap-dependencies.mjs",
+      "sha256": "6a356ebbb7db2718e84078924066beaaa2e4eae410787902fba86ebded39d8ed",
+      "bytes": 1448
+    },
+    {
       "path": "products/proofofaudits/proof-before-sign/snap/snap.manifest.json",
-      "sha256": "a6a86bb2938f463b58dd88f546f6b7d2f41317ee42389aee800ba962f8a1aa9c",
-      "bytes": 800
+      "sha256": "aaa887d3c91cea3812bc28d6b113f042946a106f6e4391c1a3b78302bcfac2f2",
+      "bytes": 961
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/approval-insight.mjs",
+      "sha256": "c4915a8115522a220466bed4cf06f18bb2d69d9eb34a2d62db69320b4b251217",
+      "bytes": 4320
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/audit-summary-view.jsx",
+      "sha256": "92a915fa75a968934ccd3151dc199ebf3a9807e3445d0d9f08314cd30c149dd0",
+      "bytes": 888
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/call-evidence-view.jsx",
+      "sha256": "cb6ca6c7a59ce8690459e8f615e2f3fd4d612043f3967ff516fce8bc03af5b91",
+      "bytes": 1713
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/chain-names.mjs",
+      "sha256": "8a6e1c76099e6a1a33b0b68c4caa62bf53c516d0460044b611e39ed1b8d16838",
+      "bytes": 1076
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/contract-facts-view.jsx",
+      "sha256": "e9dfa4fdc3e42e70444b3a4986bc57595bf4390975debdc77d092b0050425f59",
+      "bytes": 5920
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/fetch-deadline.mjs",
+      "sha256": "3f05e68165d3f6b6f6d66b1dea838ebba09fd56957f7a04362f5f8ddc862367c",
+      "bytes": 1783
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/src/index.jsx",
-      "sha256": "9634e0b09e177171cdfdd4af5799edbe83663b7c27393bcc2bd09edbc339ccbb",
-      "bytes": 18443
+      "sha256": "c75186cc5f93f7f7a5ac46a714b7c46f76f173b6db313c6698e2ecbc3898955d",
+      "bytes": 45804
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/monitoring-disabled.mjs",
+      "sha256": "ea394ebe07abe79e84e54fb07e11e737cd0fd7783eca0413265708663c3ee105",
+      "bytes": 468
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/monitoring-home.jsx",
+      "sha256": "413608a5de133c236acb2d9af8d87e63936639dae510f268e286ffca59a9d27f",
+      "bytes": 3133
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/monitoring.mjs",
+      "sha256": "267b17b19bf50444ae88846b5d9dd5192dced2d977182f946de047ee7e91bb81",
+      "bytes": 9801
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/notice-view.jsx",
+      "sha256": "f5ec95a50428e00ace25e6af2cc411a8eb3f6b4697a0d51d03376cc61b0edd34",
+      "bytes": 3194
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/observation-view.jsx",
+      "sha256": "21d05f73aded9e6ee0c65542d135649ece0277dad786ce183d3c7b2a424e4402",
+      "bytes": 11095
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/README.md",
+      "sha256": "f989016833fa7a48a1c34187434065bf5b4c20f518e13ae6d557138e16df66e2",
+      "bytes": 2572
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/canonical.ts",
+      "sha256": "789e5069b10270629c55421f3f60312fbda20e336e7472ed4acb90cef425928a",
+      "bytes": 2860
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/config.ts",
+      "sha256": "38b7e6a56cb83ca3e6ed5e2e1c47b63f9da66a1ef08125d8d48a9c65bed791bf",
+      "bytes": 3020
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/contracts/schema.ts",
+      "sha256": "91a0d9bc1463e1d56261944e486511e6a7b623b128d1c4a54f1d87d19ec32b44",
+      "bytes": 3541
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/contracts/task3.ts",
+      "sha256": "941f9b580cc91f4bc5d45a9d2d70f47ead489dafc1c9468c20c6bd018b43f39b",
+      "bytes": 2234
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/contracts/task6.ts",
+      "sha256": "090a5c59c0912ba12061f3e73e17ae06470fb3da2270f61f28f37fc3939e7e72",
+      "bytes": 7932
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/contracts/task7.ts",
+      "sha256": "d389c7feb50468564fdc615312c130d7802937a8da1f3ef6997de034e2ca4a1a",
+      "bytes": 4718
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/contracts/validate6.ts",
+      "sha256": "33d54dd0aa42781967e8521406cc3ea99d052df0d8f041512c95d17b4e77f2e3",
+      "bytes": 5723
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/contracts/validate7.ts",
+      "sha256": "d27c2c795e29a5b3e58fd0528ff803424a193adfbc91fab88f629c58d1489330",
+      "bytes": 4688
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/disabled.ts",
+      "sha256": "ee54add31bb72dbd3ac4c718e4725d3fc04f872c4eb153b9fc9b7c5f45c5a7d3",
+      "bytes": 702
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/handlers.tsx",
+      "sha256": "dd3278d78f6fc287be8ca341352961b9541a3b8827ecd127a54491018bee5c33",
+      "bytes": 8417
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/index.ts",
+      "sha256": "2f736b21b853fa87c52516b032da2ab9484dc1cb744f8d7f56f69456a60dcb7c",
+      "bytes": 1751
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/inspector.ts",
+      "sha256": "963c95c51d837268b653e5d1f7e7ca7b5976dc5d47bdb64ffdcd352c66135c9e",
+      "bytes": 5831
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/integrity.ts",
+      "sha256": "e5b1e723f95214600ab52b6439cf3186f8a424544bec35aece353070a581c0f9",
+      "bytes": 9081
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/normalize.ts",
+      "sha256": "2f74e1e8be98655b4eec7c06d4682035261b4f5b48526a5d51d49acc67115b55",
+      "bytes": 9161
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/presentation.ts",
+      "sha256": "ec994c3c1accbd30c49730f9ea018699b752e149ca755fbe3833178c131bf7a7",
+      "bytes": 13652
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/proofs.ts",
+      "sha256": "a1121ce254adf3772b52505b03042a4896a2be43cbceabad6f1f449a1e3afc46",
+      "bytes": 5123
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/reasons.ts",
+      "sha256": "fdb56fc813d655571ca53fa51c99c238bc41bc895b464305a01027e4cd88a58e",
+      "bytes": 3390
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/session.ts",
+      "sha256": "691fe7de6ec7ac68cb22b06045431def0df3c4066456e26313c37170dbf57c4e",
+      "bytes": 6901
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/text.ts",
+      "sha256": "63497753a9d8dcca7284338bee7ab35e15de90bb9dd5ab1a749efb8d24e12542",
+      "bytes": 2913
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/transport.ts",
+      "sha256": "bdcb6daac6990631bab1b1634afd350dd7a30f51108b48b5249cbffb673ab7b9",
+      "bytes": 4476
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/tree.ts",
+      "sha256": "2a43e42601938a05dac463c51a42835f2b9d6c759b0a9bb0c0529e1c64369511",
+      "bytes": 1733
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Fallback.tsx",
+      "sha256": "f4ad61dbf99e8b67b1784734d576764785ddccb471dd81aa9380156b3d7ccea8",
+      "bytes": 4420
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Frame.tsx",
+      "sha256": "d919d73dca6df48a3edd2014cc4069bde7b78c66bc64b19a0c6c7ede5f78c283",
+      "bytes": 1989
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Home.tsx",
+      "sha256": "a3b74529fb077f2afd43683ab60837d8652b6b17caf75f2509b3fa4584e63edb",
+      "bytes": 940
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Proof.tsx",
+      "sha256": "84269cb0e0f8950c433294007fbbd1ab9f144edd50467d53091301a3976ff238",
+      "bytes": 3193
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Summary.tsx",
+      "sha256": "23902347bdd2d5aa604ea16bfa832636bd7c559929fb1eca56c468bac32f4490",
+      "bytes": 3851
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Tree.tsx",
+      "sha256": "6ae075eb4aefe9ee64b6fb2c238c0d13ddcd62597a4cba2d36bf018ff927a64a",
+      "bytes": 1216
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/Why.tsx",
+      "sha256": "e6003348a5e0f8053b467d021e8290d0475261ff40274ef8c0409b00fc0ce25e",
+      "bytes": 1639
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/poa/ui/common.tsx",
+      "sha256": "35c1c403301ec1fec8d13d4b3496d40c685f5447d3206671a6d058910321041a",
+      "bytes": 1427
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/reason-text.mjs",
+      "sha256": "2d1a7bd04bdf3956f7f7050c677cdf138868f393dc999138983e539ef09880f9",
+      "bytes": 1156
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/review-view.jsx",
+      "sha256": "502a5f2a979d4cdd2a77ff9a3ac0b9d14573f5117478c8b406feb3e19a1d4bb5",
+      "bytes": 6528
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/src/runtime-proof.mjs",
-      "sha256": "0b99ab14417d0f112aebd6d285f3a6ebe8edac74c51b5a78269d49c00c941329",
-      "bytes": 11303
+      "sha256": "f2b9957fba5c2184112dc9025b81f797e2b8817aad9a3ed7860f5c985a9aa584",
+      "bytes": 135
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/settings.mjs",
+      "sha256": "b18e09287a05cb77a91b5496c81640443cff26e5eb3a2edfeee1093d0dc95d83",
+      "bytes": 1350
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/signature-handler.jsx",
+      "sha256": "51db1ba4ee571fb05b81f9196294eb22217a599b3cdb35b27e76a6ae42a40054",
+      "bytes": 8216
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/signature-insight.mjs",
+      "sha256": "de1856feaf103c91061f8cc99b6e570208f34b10d8826ce163f20f75de6eb9dc",
+      "bytes": 16557
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/test-hooks.mjs",
+      "sha256": "53735942cd50727da3dec57c2e27fa754fc563538c6c6633c756b45df16938b3",
+      "bytes": 526
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/snap/src/unknown-view.jsx",
+      "sha256": "6b2b20cb4f47f83def599f96e33951c63b44afa10a2480a4a9c9ce024b6fe3cf",
+      "bytes": 1774
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/src/validate.mjs",
-      "sha256": "22e9e1364af6891b7be3da47289c5cef2e8101c70cb935476b0d8bc2a19560fd",
-      "bytes": 4391
+      "sha256": "e6be76908b9dd3d7ed07ffaaaf397326fb63647c6d00be60c0ac83eb983062c6",
+      "bytes": 8637
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/src/wallet-visuals.jsx",
@@ -87,9 +382,14 @@
       "bytes": 11036
     },
     {
+      "path": "products/proofofaudits/proof-before-sign/snap/trust/production-ethereum-v2v3.json",
+      "sha256": "4f15b5bb62dd71870fa03b76ccdd297917107406160cf5ea10bebb536f78089a",
+      "bytes": 756
+    },
+    {
       "path": "products/proofofaudits/proof-before-sign/snap/tsconfig.json",
-      "sha256": "b4b34b29b4d7188e0b940b99ee29c263ca412dd103bf1be2c94b92fed6281417",
-      "bytes": 479
+      "sha256": "68fab7803730d85fed572b17441a5925aa2d3374ad5fd903b75ec4ec6201698b",
+      "bytes": 565
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/aave-directory.mjs",
@@ -97,9 +397,29 @@
       "bytes": 707
     },
     {
+      "path": "products/proofofaudits/proof-before-sign/web/analysis-support.mjs",
+      "sha256": "f684711943a87bdbbe9dcbba6e0f25f45530bfde931b5607347470c362e3fba4",
+      "bytes": 1575
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/audit-summary.mjs",
+      "sha256": "54b498aadaf367c88d8fcd809161be4aa072a275f1c6a409ddb4f89fc64c3553",
+      "bytes": 5245
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/call-evidence-view.mjs",
+      "sha256": "40b8c94bcd33ec713769a88eaed113807ecf38bed7cf5261793aa76f99a6dc19",
+      "bytes": 9820
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/call-instance-coverage.mjs",
+      "sha256": "370f9949d6d80e3d1b8b1f5aef04344c4e87aa0c79f8751de71c97a5be9d7781",
+      "bytes": 3160
+    },
+    {
       "path": "products/proofofaudits/proof-before-sign/web/check-contract.mjs",
-      "sha256": "1a0c5dfe53a045e7b821e729ce7c817dba4aad282a3a8d0102cd1298b81e181a",
-      "bytes": 19040
+      "sha256": "db5943160f7a50df53886f6660792a1596ada2c2c53feb8910736f9b5fe8f44e",
+      "bytes": 19384
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/check-view.mjs",
@@ -107,19 +427,79 @@
       "bytes": 6861
     },
     {
+      "path": "products/proofofaudits/proof-before-sign/web/contract-facts.mjs",
+      "sha256": "e190628ea8649cb7f30778aede5ff24fa65e1bd7bf74cea9f3a08c0611639b7a",
+      "bytes": 4581
+    },
+    {
       "path": "products/proofofaudits/proof-before-sign/web/evidence-view.mjs",
-      "sha256": "f85051e79ae9e15c06a8c83796937eb37b5a2e45e82438cb942e700b322328bd",
-      "bytes": 10895
+      "sha256": "82f18c91225ad508d3e051eee636f85d29245ff4c7d66ba9124b3ccd5723fee3",
+      "bytes": 12419
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/fastest-change.mjs",
+      "sha256": "2ed3eff3f274b068f654f9cc7c8784f0930c79b800de79943dfd568ad47f2c9e",
+      "bytes": 2285
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/firm-release-wording.mjs",
+      "sha256": "ffee2d08fefd4fe9c14baccb272b7b3998db30ec1bb30d2620a51b833a72f35d",
+      "bytes": 4888
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/production-assurance.mjs",
+      "sha256": "df69e11ac2f3445be223824503956d11920507ccae849c93b67f2826b1cc122b",
+      "bytes": 7912
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/protocol-directory.mjs",
+      "sha256": "e3863acec55115a536199cd08312bbd4547f14914fbe575a3453a57f87dd127b",
+      "bytes": 569
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/released-audit.mjs",
+      "sha256": "3486f81aaa61a24e5d9333eaffcda62d9525be0fae51481ffb3e60b7ed8dfd4b",
+      "bytes": 3886
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/review-coverage.mjs",
+      "sha256": "f6b5693bda0b8b2d8cde739f905c7a2b8507e8e53b67b64196e6a132c74ed286",
+      "bytes": 6710
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/runtime-content.mjs",
+      "sha256": "41592577673838af59e15219d7e2cbe157a2f208b898c071d1bb9165c01455ad",
+      "bytes": 2773
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/runtime-contract.mjs",
-      "sha256": "8d6b39ffdd587b6faadf225fad5215b532dd0b75f373d985e735fcaad3cdb035",
-      "bytes": 821
+      "sha256": "bafe436210594b72e995b1fed533d918beb96eac48489257520b7660a9d08c75",
+      "bytes": 2395
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/runtime-verifier.mjs",
+      "sha256": "fe2677c013a856f27d9150dd19a6ac6632cb8accac4d81ff09f233d246745905",
+      "bytes": 25194
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/safe-control.mjs",
+      "sha256": "b346ea46ab60202df87ab586145ea5de84b0f7ed065bbf86a74dad40d89fbf4c",
+      "bytes": 4918
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/simulation-context.mjs",
+      "sha256": "5be58771360132f238ea851ec7ecd5cc8e0b081753129adbf6e257b56c7f460e",
+      "bytes": 820
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/since-review.mjs",
       "sha256": "8f046a3be97e7a0eba6ed1f2ee2f22b3fb7d191ab0e9f070727bc6478f6b2d15",
       "bytes": 2665
+    },
+    {
+      "path": "products/proofofaudits/proof-before-sign/web/timelock-control.mjs",
+      "sha256": "11a1def9bfc7cdb7abcf486da8750c53926c20a306c43a8c374f5e6e8294bc22",
+      "bytes": 7933
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/transaction-context.mjs",
@@ -132,14 +512,14 @@
       "bytes": 8327
     },
     {
-      "path": "runtime-trust.json",
-      "sha256": "52e986047cf4103f3e503dba5690023af38cf1474542f27105c11523f3053f60",
-      "bytes": 582
+      "path": "products/proofofaudits/proof-before-sign/web/wallet-review-view.mjs",
+      "sha256": "a631a4757ec617240a64716ff05724cc02117cbf5d0f382e921f654ebb97fa01",
+      "bytes": 24966
     },
     {
-      "path": "snapper-arrow-disposition.json",
-      "sha256": "160fa9d8689d2416d3c4157256c9cde6f50489877b666846f6adc741ce5d8e86",
-      "bytes": 22981
+      "path": "runtime-trust.json",
+      "sha256": "4f15b5bb62dd71870fa03b76ccdd297917107406160cf5ea10bebb536f78089a",
+      "bytes": 756
     }
   ]
 }

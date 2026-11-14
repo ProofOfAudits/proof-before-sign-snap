@@ -1,0 +1,9 @@
+{
+  "endowment:lifecycle-hooks": {},
+  "snap_dialog": {},
+  "endowment:transaction-insight": {"maxRequestTime": 10000},
+  "endowment:signature-insight": {"allowSignatureOrigin": false},
+  "endowment:page-home": {},
+  "endowment:network-access": {},
+  "snap_manageState": {}
+}

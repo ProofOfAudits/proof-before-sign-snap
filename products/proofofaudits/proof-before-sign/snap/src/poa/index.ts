@@ -1,0 +1,25 @@
+/** Task 8 public surface, used by src/index.jsx and the tests (test/poa-load.mjs bundles this file). */
+export { canonicalJson, frameIdFor, previewInputHash, sha256Hex, validChecksum } from './canonical';
+export { DEFAULTS, chainInfo, readBuildConfig, type Task8Config } from './config';
+export { parseTask3Metadata, TASK3_MOCK_SCHEMA } from './contracts/task3';
+export { validate6 } from './contracts/validate6';
+export { validate7 } from './contracts/validate7';
+export { handlePreviewInput, inputNotes, isPreviewEvent, previewTransaction, renderView } from './handlers';
+export { frameDetail, sourceRegions, SOURCE_KIND_LABEL } from './inspector';
+export { checkFrameTree, GATE_CODES, verifyPreview } from './integrity';
+export { normalizeSnapTx } from './normalize';
+export { AGGREGATE_LABEL, AUTHORITY_LABEL, ordinalOf, toDisplay, VERDICT_LABEL } from './presentation';
+export { asOfLabel, claimView, FINDING_STATE, reportsDisagree, safeProofLink } from './proofs';
+export { gateText, reasonText } from './reasons';
+export { EVENT_RE, isPreviewEventName, nextAction, SessionStore } from './session';
+export { ARG_LIMITS, boundedArgs, clean, exact, shortHex } from './text';
+export { PREVIEW_PATH, requestPreview } from './transport';
+export { treePage, rowOf, MAX_INDENT } from './tree';
+export { DISCLAIMER } from './ui/common';
+export { fallbackScreen } from './ui/Fallback';
+export { claimScreen, evidenceScreen, proofsScreen } from './ui/Proof';
+export { frameScreen, sourceScreen } from './ui/Frame';
+export { HELP_TEXT, PRIVACY_TEXT, previewPrivacySection } from './ui/Home';
+export { countsLine, summaryScreen, topFunction, validityLine } from './ui/Summary';
+export { treeScreen } from './ui/Tree';
+export { whyScreen } from './ui/Why';
