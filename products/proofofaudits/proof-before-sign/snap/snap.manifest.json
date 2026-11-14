@@ -1,5 +1,5 @@
 {
-  "version": "0.7.1",
+  "version": "0.11.0",
   "description": "Check live review evidence before signing.",
   "proposedName": "Proof Before Sign",
   "repository": {
@@ -7,7 +7,7 @@
     "url": "https://github.com/ProofOfAudits/proof-before-sign-snap.git"
   },
   "source": {
-    "shasum": "U6VtWnpsQ+tqekteN7rIj+UlS/KjdFI4I2S/A1/qdGw=",
+    "shasum": "IKO3fE1SqGLQmBxMCIWFftEURWJMf+2vFEn5yKODyBw=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",
@@ -20,7 +20,12 @@
   "initialPermissions": {
     "endowment:lifecycle-hooks": {},
     "snap_dialog": {},
-    "endowment:transaction-insight": {},
+    "endowment:transaction-insight": {
+      "maxRequestTime": 10000
+    },
+    "endowment:signature-insight": {
+      "allowSignatureOrigin": false
+    },
     "endowment:page-home": {},
     "endowment:network-access": {},
     "snap_manageState": {}

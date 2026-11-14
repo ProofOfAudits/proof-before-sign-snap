@@ -3,6 +3,10 @@ import {bytesToHex} from '@noble/hashes/utils';
 
 export const CONTENT_SCHEMA='poa.runtime-content-commitment/1.0.0';
 export const CONTENT_NEGOTIATION='poa-runtime-v1+content-commitment-v1';
+// Capability for clients that read firm auto-releases (proof.firmReleases, auto coverage). Content commitment is always on with it.
+export const FIRM_RELEASE_NEGOTIATION='poa-runtime-v1+content-commitment-v1+firm-release-v1';
+// Capability for clients that read per-call audit evidence (proof.callEvidence). Implies firm-release and content commitment.
+export const CALL_EVIDENCE_NEGOTIATION='poa-runtime-v1+content-commitment-v1+firm-release-v1+call-evidence-v1';
 export const MAX_RUNTIME_CONTENT_BYTES=1024*1024;
 const fields=['schemaVersion','contentSha256','contentBytes','evidenceEpoch','issuedAt','expiresAt'];
 const digest=bytes=>bytesToHex(sha256(bytes));

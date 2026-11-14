@@ -10,6 +10,24 @@ import {sinceReviewView} from '../../web/since-review.mjs';
 import {verifyCheck,feedbackEvent} from '../../web/check-contract.mjs';
 import {checkRows,hopLine,verdictCopy,friendlyFailure} from '../../web/check-view.mjs';
 
+import {fetchWithDeadline} from './fetch-deadline.mjs';
+import {fetchFailureText,verifierCode} from './reason-text.mjs';
+import {auditSummary,unknownContractFacts} from '../../web/audit-summary.mjs';
+import {NotCheckedPanel,ProofFailedPanel} from './unknown-view.jsx';
+import {PausedNotice,ChainNotCovered,UnavailableNotice,DeploymentNotice,statusNoticeKind} from './notice-view.jsx';
+import {caipChainId} from './chain-names.mjs';
+import {releasedAuditHeadline} from '../../web/released-audit.mjs';
+import {signatureModel} from './signature-insight.mjs';
+import {approvalInsight} from './approval-insight.mjs';
+import {contractFacts} from '../../web/contract-facts.mjs';
+import {spenderStatus} from './contract-facts-view.jsx';
+import {signaturePanel,signatureInternalError} from './signature-handler.jsx';
+// Task 8 transaction preview explorer. Only builds with POA_TASK8_PREVIEW=1 bundle it; the default build swaps
+// ./poa/index.ts for the inert ./poa/disabled.ts stub (scripts/snap-dependencies.mjs, decision D-1).
+import {readBuildConfig,previewTransaction,isPreviewEvent,handlePreviewInput,previewPrivacySection,PRIVACY_TEXT} from './poa/index.ts';
+const snapOrUndefined=()=>typeof snap!=='undefined'&&snap.request?snap:undefined;
+// Hard client deadline for analyze; the manifest's transaction-insight maxRequestTime is 10 000 ms.
+const ANALYZE_DEADLINE_MS=9000;
 import {monitoringPreferences,watchSubject,pollMonitoring,disableMonitoring} from './monitoring.mjs';
 import {MonitoringHome} from './monitoring-home.jsx';
 const diagnosticSimulation=typeof POA_DIAGNOSTIC_SIMULATION!=='undefined'&&POA_DIAGNOSTIC_SIMULATION;
@@ -117,7 +135,7 @@ function viewPanel(view,path,expanded,selected=0,holdersExpanded=false,legendExp
   const selectedNode=view.nodes[selected];const selectedView={...view,holders:view.holders.filter(h=>h.component===selectedNode?.name&&h.controller===selectedNode?.control.controller)};
   return <Box>
     <Text size="sm" color="muted">PROOF BEFORE SIGN</Text>
-    {view.review&&<ReviewPanel review={view.review} explorerUrl={explorerUrl(view.review)}/>}
+    {view.review&&<ReviewPanel review={view.review} summary={view.auditSummary} unknownFacts={view.unknownFacts} explorerUrl={explorerUrl(view.review)} facts={view.facts} approval={view.approval} spender={view.spender} statusKind={view.statusKind} interaction={view.interaction} auditHeadline={view.auditHeadline}/>}
     {view.review&&<Divider />}
     <CheckSummary check={view.check} compact={view.compact} expanded={expanded}/>
     {view.demo&&<Text size="sm" color="warning">Synthetic demo evidence · local test only</Text>}
@@ -167,24 +185,38 @@ function viewPanel(view,path,expanded,selected=0,holdersExpanded=false,legendExp
 }
 
 function StaticNotice({title,detail}){return <Box><Text size="sm" color="muted">PROOF BEFORE SIGN</Text><Heading size="sm">{label(title)}</Heading><Text>{label(detail)}</Text></Box>;}
-export const onTransaction = async ({ transaction, chainId }) => {
+async function transactionInsight({ transaction, chainId }) {
   // Settings are read before any network request, trace or state write. Unreadable settings fail closed.
   let settings;try{settings=await currentSettings();}catch{return {content:<StaticNotice title="POA settings unavailable" detail="No POA analysis was performed. MetaMask signing continues normally."/>};}
-  if(settings.checks==='PAUSED'||settings.pausedAll)return null;
-  if(!supportedChain(chainId))return {content:<StaticNotice title="Ethereum mainnet only" detail="Proof Before Sign checks Ethereum mainnet only in this version. No POA request was made for this network."/>};
-  let timer, stage='normalize', httpStatus, requestId,verifiedExpiry,verifiedIssuedAt;
+  // Paused, other chains and contract deployments get a notice and make no PoA request.
+  if(settings.checks==='PAUSED'||settings.pausedAll)return {content:<PausedNotice/>};
+  // Task 8 build: exactly one Task 6 preview request; the runtime-proof flow below is not used (decision D-2).
+  const task8=readBuildConfig();if(task8.enabled)return previewTransaction({transaction,chainId},{config:task8,snap:snapOrUndefined()});
+  if(!supportedChain(chainId)){let approval=null;try{approval=approvalInsight(transaction?.data??transaction?.input);}catch{/* no offline warning */}return {content:<ChainNotCovered chainId={caipChainId(chainId)} approval={approval}/>};}
+  if(transaction&&typeof transaction==='object'&&!transaction.to)return {content:<DeploymentNotice/>};
+  let stage='normalize', httpStatus, requestId,verifiedExpiry,verifiedIssuedAt;
   try {
     if(!transaction||typeof transaction!=='object')throw Error('invalid_transaction');
-    if(!transaction.to)throw Error('contract_creation');
     const payload = walletTransaction(transaction,chainId.slice(7));
-    const nonce=requestNonce();stage='fetch';
-    const proof = await Promise.race([
-      (async () => {
-        const response = await fetch(POA_API_URL + '/api/proof/analyze'+(diagnosticSimulation?'?simulation=sender-balance-override':''), { method: 'POST', headers: { 'content-type': 'application/json','x-poa-nonce':nonce,'x-poa-snap-version':POA_VERSION,'x-poa-runtime-schema':'poa-runtime-v1+content-commitment-v1','x-poa-calldata-sha256':commitment(payload.data),'x-poa-request-sha256':commitment(payload) }, body: JSON.stringify(payload) });
-        httpStatus=response.status;requestId=response.headers?.get('x-poa-request-id');
-        stage='response';
-        if (!response.ok) throw Error('api_http_'+httpStatus);
-        const body=await response.json();stage='verify-runtime';let signed;
+    let nonce=requestNonce();stage='fetch';
+    // Approvals only: an UNSIGNED contract-status lookup for the spender, in parallel with analyze and under
+    // the same deadline. The body is {chainId:1,addresses:[spender]}; it never fails the analyze panel.
+    // (Local development builds also ask their local runtime, so the fixture e2e covers the lookup.)
+    const approval=approvalInsight(payload.data);
+    const spenderLookup=approval?.spender&&(chainId==='eip155:1'||localDevelopment)?fetchWithDeadline(POA_API_URL+'/api/proof/contract-status',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chainId:1,addresses:[approval.spender]})},ANALYZE_DEADLINE_MS,{json:true}).then(r=>spenderStatus(r,approval.spender),()=>({state:'UNCHECKED'})):Promise.resolve(null);
+    // Every failure below renders a panel without a verdict; nothing throws to MetaMask.
+    // The call-evidence capability first; an older analyzer answers 406, then exactly one retry with the 0.10.0 header and a fresh nonce.
+    const analyze=schema=>fetchWithDeadline(POA_API_URL + '/api/proof/analyze'+(diagnosticSimulation?'?simulation=sender-balance-override':''), { method: 'POST', headers: { 'content-type': 'application/json','x-poa-nonce':nonce,'x-poa-snap-version':POA_VERSION,'x-poa-runtime-schema':schema,'x-poa-calldata-sha256':commitment(payload.data),'x-poa-request-sha256':commitment(payload) }, body: JSON.stringify(payload) },ANALYZE_DEADLINE_MS,{json:true});
+    let fetched=await analyze('poa-runtime-v1+content-commitment-v1+firm-release-v1+call-evidence-v1');
+    if(!fetched.ok&&fetched.status===406){nonce=requestNonce();fetched=await analyze('poa-runtime-v1+content-commitment-v1+firm-release-v1');}
+    // Timeout, offline, 5xx and 429: PoA unavailable. Other 4xx: the runtime rejected this request.
+    if(!fetched.ok){httpStatus=fetched.status;return {content:Number.isInteger(fetched.status)&&fetched.status>=400&&fetched.status<500&&fetched.status!==429?<NotCheckedPanel title={'Not checked: request rejected ('+fetched.status+')'}/>:<UnavailableNotice detail={fetchFailureText(fetched,ANALYZE_DEADLINE_MS/1000)}/>};}
+    httpStatus=fetched.response.status;requestId=fetched.response.headers?.get?.('x-poa-request-id');
+    stage='verify-runtime';
+    if(fetched.jsonError)throw Error('invalid_json');
+    const body=fetched.body;if(!body||typeof body!=='object'||!body.runtimeProof)throw Error('missing_runtime_proof');
+    const proof = await (async () => {
+        let signed;
         try{if(diagnosticSimulation){const observation=verifyRuntimeSimulation(body.runtimeProof,payload,nonce,POA_RUNTIME_TRUST);validateProof(JSON.parse(JSON.stringify(observation.proof)));transactionPassport(observation.proof,payload);await checkObservationEpoch(observation,POA_RUNTIME_TRUST,r=>snap.request(r));return {readOnlyObservation:observation};}signed=verifyRuntimeProof(body.runtimeProof,payload,nonce,POA_RUNTIME_TRUST);}
         catch(error){
           if(error?.message!=='minimum_observation_assurance_failed')throw error;
@@ -204,40 +236,58 @@ export const onTransaction = async ({ transaction, chainId }) => {
         }
         let verified=validateProof(JSON.parse(JSON.stringify(signed.proof)));transactionPassport(verified,payload);stage='verify-check';verified.verifiedCheck=verifyCheck(verified.check,verified);stage='persist-epoch';const epochReceipt=await recordEpoch(signed);verified=validateProof(finalizeRuntimeProof(signed,epochReceipt));verified.verifiedCheck=verifyCheck(verified.check,verified);verifiedExpiry=runtimeProofDeadline(signed);verifiedIssuedAt=signed.issuedAt;stage='validate';reviewEligible.add(verified);
         return verified;
-      })(),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(Error('timeout')), 30000); }),
-    ]);
+    })();
     if(proof.readOnlyObservation){
       stage='render-observation';
       const p=proof.readOnlyObservation,observation=p.proof;
-      if(Date.now()>=runtimeObservationDeadline(p))throw Error('expired_runtime_proof');
+      if(Date.now()>=runtimeObservationDeadline(p)){stage='validate';throw Error('expired');}stage='render-observation';
       offerSubjects(observation.chainId,[observation.target]);
       const path=transactionPassport(observation,payload),expiresAt=runtimeObservationDeadline(p);
-      const ui=<ObservationPanel proof={observation} path={path} expiresAt={expiresAt}/>;
+      const spender=await spenderLookup;
+      const ui=<ObservationPanel proof={observation} path={path} expiresAt={expiresAt} approval={approval} spender={spender}/>;
       if(typeof snap==='undefined'||!snap.request)return {content:ui};
       for(const [key,item]of observationInterfaces)if(Date.now()>=item.expiresAt)observationInterfaces.delete(key);
       if(observationInterfaces.size>=32)observationInterfaces.delete(observationInterfaces.keys().next().value);
       const observationId=requestNonce();
       const id=await snap.request({method:'snap_createInterface',params:{ui,context:{observationId,section:'summary',page:0}}});
-      observationInterfaces.set(observationId,{id,p,path,expiresAt,section:'summary',page:0});return {id};
+      observationInterfaces.set(observationId,{id,p,path,expiresAt,section:'summary',page:0,approval,spender});return {id};
     }
     transactionPassport(proof,payload);
     // Explicit guard (OWNER_DECISIONS 7): no aggregation without a verified, finalized proof.
     if(!reviewEligible.has(proof))throw Error('review_requires_verified_proof');
     stage='render';const review=walletReviewModel(proof,{issuedAt:verifiedIssuedAt});offerSubjects(proof.chainId,[proof.target,...(proof.components??[]).filter(c=>c.codeHash).map(c=>c.context)]);
-    const view=walletView(proof);view.securityClosure=proof.securityClosure;view.compact={...view.compact,pilotVerdict:userState(proof.state),weakestLink:weakestLink(proof)};view.check=proof.verifiedCheck;view.runtimeVerified=true;view.review=review;view.internalNodes=proof.internalExecution?.nodes??[];view.internalResolved=proof.internalExecution?.status==='RESOLVED';view.fullFrames=(proof.traceFrames??[]).map(frame=>{const node=view.nodes[proof.components.findIndex(c=>c.address===frame.address&&c.context===frame.context&&c.selector===(frame.input??'0x').slice(0,10))];return {indent:'↳ '.repeat(Math.min(frame.depth,5)),label:node?node.name+' · '+node.functionLabel:frame.depth===0&&['ERC1967','BEACON','ERC1167'].includes(view.routing)?'◇ Proxy entry · '+view.routing:'? Unresolved contract step',callType:frame.type,review:node?node.review+(node.auditor?' by '+node.auditor:''):'Review not confirmed'};});
+    const view=walletView(proof);view.securityClosure=proof.securityClosure;view.compact={...view.compact,pilotVerdict:userState(proof.state),weakestLink:weakestLink(proof)};view.check=proof.verifiedCheck;view.runtimeVerified=true;view.review=review;view.auditSummary=auditSummary(proof);view.unknownFacts=unknownContractFacts(proof);view.facts=contractFacts(proof);view.statusKind=statusNoticeKind(proof);view.interaction=proof.interaction??null;view.auditHeadline=releasedAuditHeadline(proof);view.approval=approval;view.spender=await spenderLookup;view.internalNodes=proof.internalExecution?.nodes??[];view.internalResolved=proof.internalExecution?.status==='RESOLVED';view.fullFrames=(proof.traceFrames??[]).map(frame=>{const node=view.nodes[proof.components.findIndex(c=>c.address===frame.address&&c.context===frame.context&&c.selector===(frame.input??'0x').slice(0,10))];return {indent:'↳ '.repeat(Math.min(frame.depth,5)),label:node?node.name+' · '+node.functionLabel:frame.depth===0&&['ERC1967','BEACON','ERC1167'].includes(view.routing)?'◇ Proxy entry · '+view.routing:'? Unresolved contract step',callType:frame.type,review:node?node.review+(node.auditor?' by '+node.auditor:''):'Review not confirmed'};});
     const context={view,path:transactionPassport(proof,payload),expanded:false,selected:0,holdersExpanded:false,legendExpanded:false,expiresAt:verifiedExpiry,feedback:null};
-    await rememberLastCheck(view.check).catch(()=>{});
-    if(Date.now()>=verifiedExpiry){stage='validate';throw Error('expired_runtime_proof');}
-    if(typeof snap!=='undefined'&&snap.request)return {id:await snap.request({method:'snap_createInterface',params:{ui:viewPanel(view,context.path,false),context}})};
+    if(Date.now()>=verifiedExpiry){stage='validate';throw Error('expired');}
+    if(typeof snap!=='undefined'&&snap.request){
+      const id=await snap.request({method:'snap_createInterface',params:{ui:viewPanel(view,context.path,false),context}});
+      // The optional home summary must not delay the transaction insight.
+      void rememberLastCheck(view.check).catch(()=>{});
+      return {id};
+    }
     return {content:viewPanel(view,context.path,false)};
   } catch(error) {
     if(diagnosticSimulation)console.error(JSON.stringify({event:'POA_DIAGNOSTIC_FAILURE',stage,errorName:error?.name,detail:String(error?.message??'').replace(/0x[a-f0-9]{40,}/gi,'[hex redacted]').slice(0,140),code:/^[a-z0-9_]{1,100}$/.test(error?.message??'')?error.message:'host_or_ui_error',httpStatus,requestId}));
     const integrityFailure=['verify-runtime','verify-check','persist-epoch','validate'].includes(stage);
-    const failure=stage==='render-observation'?{symbol:'?',label:'POA display unavailable',detail:'The transaction insight could not be displayed. No signing authorization is granted.'}:integrityFailure?{symbol:'?',label:'POA proof could not be authenticated.',detail:'No audit verdict is shown. Request a fresh check.'}:friendlyFailure(error?.message);
-    return { content: <Box><Text size="sm" color="muted">PROOF BEFORE SIGN</Text><Heading size="sm">{label(failure.symbol+' '+failure.label)}</Heading><Text>{label(failure.detail)}</Text>{!integrityFailure&&<Text size="sm" color="muted">UNKNOWN · No verdict is shown without verified evidence.</Text>}
-    </Box> };
-  } finally { if (timer) clearTimeout(timer); }
+    if(integrityFailure)return {content:<ProofFailedPanel code={verifierCode(error)}/>};
+    if(stage==='normalize'){const f=friendlyFailure(error?.message);return {content:<NotCheckedPanel title={'Not checked: '+f.label} detail={f.detail+' No PoA request was made.'}/>};}
+    return {content:<NotCheckedPanel title="Not checked: internal error"/>};
+  }
+}
+// The whole handler is wrapped: an unexpected exception still renders a panel, never a MetaMask error.
+export const onTransaction=async request=>{try{return await transactionInsight(request);}catch{return {content:<NotCheckedPanel title="Not checked: internal error"/>};}};
+// Every signature request gets a panel, never null and never a throw. Asset-moving kinds (permits, Permit2,
+// Seaport, eth_sign, raw bytes, typed data naming a spender/operator) are critical; SIWE, text and other typed
+// data have no severity. Mainnet declarations get an unsigned contract-status lookup ({chainId:1,addresses} only);
+// other chains and paused checks make no request.
+export const onSignature=async({signature}={})=>{
+  try{
+    let settings;try{settings=await currentSettings();}catch{return {content:<StaticNotice title="POA settings unavailable" detail="No POA request was made. Review the full wallet request before signing."/>};}
+    if(settings.checks==='PAUSED'||settings.pausedAll)return {content:<PausedNotice/>};
+    const model=signatureModel(signature);
+    if(!model)return signatureInternalError();
+    return await signaturePanel(model,POA_API_URL);
+  }catch{return signatureInternalError();}
 };
 
 async function updateHome(id,item,notice){item.notice=notice;const ui=await homeUi(item);await snap.request({method:'snap_updateInterface',params:{id,ui,context:{kind:'poa-home'}}});}
@@ -258,6 +308,7 @@ async function changeSettings(name){
   });
 }
 export const onUserInput=async({id,event,context})=>{
+  if(isPreviewEvent(event)){const task8=readBuildConfig();if(task8.enabled)return handlePreviewInput({id,event,context},{config:task8,snap:snapOrUndefined()});}
   if(event.type==='ButtonClickEvent'&&event.name?.startsWith('poa-settings-')){
     const current=homeInterfaces.get(id)??{page:0};let notice;
     try{await changeSettings(event.name);}catch(error){notice=error?.message==='settings_paused'?'POA is paused. Resume POA first.':error?.message==='settings_action_unavailable'?undefined:'POA settings could not be saved. Nothing was changed.';}
@@ -282,16 +333,16 @@ export const onUserInput=async({id,event,context})=>{
     if(!item||item.id!==id||Date.now()>=item.expiresAt){await snap.request({method:'snap_updateInterface',params:{id,ui:<Box><Heading>Observation expired or unavailable</Heading><Text>Request a fresh transaction analysis.</Text></Box>,context:null}});return;}
     try{await checkObservationEpoch(item.p,POA_RUNTIME_TRUST,r=>snap.request(r));}catch{observationInterfaces.delete(context.observationId);await snap.request({method:'snap_updateInterface',params:{id,ui:<Box><Heading>Observation could not be verified</Heading><Text>Request a fresh transaction analysis.</Text></Box>,context:null}});return;}
     const next=observationNavigation(item.section,item.page,event.name,item.p.proof);if(!next)return;
-    Object.assign(item,next);await snap.request({method:'snap_updateInterface',params:{id,ui:<ObservationPanel proof={item.p.proof} path={item.path} expiresAt={item.expiresAt} section={item.section} page={item.page}/>,context:{observationId:context.observationId,...next}}});return;
+    Object.assign(item,next);await snap.request({method:'snap_updateInterface',params:{id,ui:<ObservationPanel proof={item.p.proof} path={item.path} expiresAt={item.expiresAt} section={item.section} page={item.page} approval={item.approval} spender={item.spender}/>,context:{observationId:context.observationId,...next}}});return;
   }
-  if(event.type!=='ButtonClickEvent'||!(/^(poa-toggle-path|poa-toggle-holders|poa-toggle-legend|poa-feedback-up|poa-feedback-down|poa-node-[0-9]+|poa-review-(calls|evidence|unresolved|activity|history|summary|next|previous))$/.test(event.name??'')))return;
+  if(event.type!=='ButtonClickEvent'||!(/^(poa-toggle-path|poa-toggle-holders|poa-toggle-legend|poa-feedback-up|poa-feedback-down|poa-node-[0-9]+|poa-review-(audit|calls|evidence|unresolved|activity|history|summary|next|previous))$/.test(event.name??'')))return;
   if(!context||!context.view||!/^\/proof\/transaction\/[0-9a-f-]{36}$/i.test(context.path??'')||Date.now()>=context.expiresAt){await snap.request({method:'snap_updateInterface',params:{id,ui:<Box><Heading>Proof Before Sign</Heading><Text>◷ Proof expired</Text><Text>Request a fresh transaction analysis.</Text></Box>,context:null}});return;}
   // Feedback is a POA request: a stale interface cannot send it while checks or all POA activity are paused.
   const next={...context};if(event.name.startsWith('poa-feedback-')){if(context.feedback)return;let settings;try{settings=await currentSettings();}catch{}next.feedback=!settings||settings.checks==='PAUSED'||settings.pausedAll?'FAILED':await sendFeedback(context.view.check,event.name==='poa-feedback-up'?'UP':'DOWN');}else if(event.name.startsWith('poa-review-')){const review=reviewNavigation(context.view.review,event.name);if(!review)return;next.view={...context.view,review};}else if(event.name==='poa-toggle-path')next.expanded=!context.expanded;else if(event.name==='poa-toggle-legend')next.legendExpanded=!context.legendExpanded;else if(event.name==='poa-toggle-holders')next.holdersExpanded=!context.holdersExpanded;else{const selected=Number(event.name.slice('poa-node-'.length));if(!Number.isInteger(selected)||selected<0||selected>=context.view.nodes.length||selected>=24)return;next.selected=selected;next.holdersExpanded=false;}await snap.request({method:'snap_updateInterface',params:{id,ui:viewPanel(next.view,next.path,next.expanded,next.selected,next.holdersExpanded,next.legendExpanded,next.feedback),context:next}});
 };
 
-export const onInstall = async () => {await snap.request({method:'snap_dialog',params:{type:'alert',content:<Box><Heading>Proof Before Sign is ready.</Heading><Text>Use MetaMask normally. POA checks Ethereum mainnet transactions before you sign.</Text><Text>Transaction checks are ON by default. Change alerts are OFF.</Text><Text size="sm">To pause, open Proof Before Sign from the MetaMask Snaps menu and choose Pause transaction checks or Pause all POA activity.</Text><Text size="sm">Missing evidence stays unknown. Review evidence does not guarantee security.</Text></Box>}});};
-export const onUpdate = async () => {await snap.request({method:'snap_dialog',params:{type:'alert',content:<Box><Heading>Proof Before Sign updated.</Heading><Text size="sm">{label('Version '+POA_VERSION)}</Text><Text>You can now pause transaction checks or all POA activity from the Proof Before Sign home page.</Text><Text>Transaction checks cover Ethereum mainnet only. Signature and login requests are no longer interrupted by POA.</Text><Text size="sm">Your next check still verifies the signed proof for the exact transaction.</Text></Box>}});};
+export const onInstall = async () => {await snap.request({method:'snap_dialog',params:{type:'alert',content:<Box><Heading>Proof Before Sign is ready.</Heading><Text>Use MetaMask normally. POA checks Ethereum mainnet transactions before you sign.</Text><Text>Transaction checks are ON by default. Change alerts are OFF.</Text><Text size="sm">Approvals show a warning when they are unlimited or go to a wallet (EOA). Contracts without a released audit show source, proxy and upgrade facts.</Text><Text size="sm">To pause, open Proof Before Sign from the MetaMask Snaps menu and choose Pause transaction checks or Pause all POA activity.</Text><Text size="sm">Missing evidence stays unknown. Review evidence does not guarantee security.</Text>{readBuildConfig().enabled?<Text size="sm">{PRIVACY_TEXT}</Text>:null}</Box>}});};
+export const onUpdate = async () => {await snap.request({method:'snap_dialog',params:{type:'alert',content:<Box><Heading>Proof Before Sign updated.</Heading><Text size="sm">{label('Version '+POA_VERSION)}</Text><Text>You can now pause transaction checks or all POA activity from the Proof Before Sign home page.</Text><Text>Transaction checks cover Ethereum mainnet. Other networks show a notice with offline approval warnings and no PoA request. Each check shows who audited the contracts, whether the live build matches, and open findings at audit release.</Text><Text>Unlimited approvals and approvals to a wallet (EOA) show a warning, including approvals inside a Safe (multisig) transaction or a multicall. Contracts without a released audit show their facts: source verification (not an audit), proxy and implementation, and who can upgrade them.</Text><Text>Audits pushed by approved audit firms now appear automatically, each with its code-match status.</Text><Text>Every signature request now shows a PoA panel. Token permits, Permit2, Seaport orders and raw signatures are flagged before you sign. Login and personal message requests are not interrupted.</Text><Text size="sm">Your next check still verifies the signed proof for the exact transaction.</Text>{readBuildConfig().enabled?<Text size="sm">{PRIVACY_TEXT}</Text>:null}</Box>}});};
 function SettingsSection({settings}){
  if(!settings)return <Section><Heading size="sm">POA controls</Heading><Text>POA settings unavailable. No POA requests were made.</Text><Text size="sm">To disable POA completely: MetaMask Settings → Snaps → Proof Before Sign → disable.</Text></Section>;
  return <Section><Heading size="sm">POA controls</Heading>
@@ -323,6 +374,7 @@ async function homeUi(item={page:0}){
  <Section><Heading size="sm">Results</Heading>{['VERIFIED','PARTIAL','CHANGED','NOT VERIFIED'].map(s=><Text>{s}</Text>)}</Section>
  <Text size="sm">When checks are ON, the proposed Ethereum mainnet transaction is sent to POA for analysis. Nothing is sent while paused. POA does not store wallet history. This device keeps a minimal last-check summary. Missing evidence stays unknown.</Text>
  {alerts&&<MonitoringHome preferences={preferences} offered={item.offered} notice={item.notice} page={item.page}/>}
+ {readBuildConfig().enabled?previewPrivacySection():null}
  <Link href={POA_PASSPORT_URL}>Open Proof of Audits →</Link><Link href={POA_PASSPORT_URL+'/protocols'}>Explore protocol evidence →</Link><Link href={POA_PASSPORT_URL+'/methodology'}>Methodology →</Link><Link href={POA_PASSPORT_URL+'/privacy'}>Privacy →</Link></Box>;
 }
 export const onHomePage = async () => {

@@ -1,4 +1,3 @@
-import {executionComplete} from './execution-completeness.mjs';
 import {classifyComponent,frameSelector,isPrecompile} from './review-coverage.mjs';
 
 // Presentation of authenticated proof facts, never a second verdict engine.
@@ -14,16 +13,14 @@ export function callInstanceCoverage(proof){
   const selector=frameSelector(frame);
   const componentIndex=components.findIndex(c=>c.relation!=='STATIC_REACHABLE'&&same(c.address,frame.address)&&same(c.context,frame.context)&&same(c.selector,selector));
   const component=components[componentIndex],nonContract=frame.codePresent===false||isPrecompile(frame.address);
-  const base=nonContract?'UNKNOWN':category[classifyComponent(component)];
-  const region=proof?.executionRegions?.frames?.find(r=>r.frameIndex===index);
-  const classification=base==='COVERED'&&region?.excludedSteps>0?'UNCOVERED':base==='COVERED'&&region?.unknownSteps>0?'UNKNOWN':base;
+  const classification=nonContract?'UNKNOWN':category[classifyComponent(component)];
   return {index,componentIndex:componentIndex<0?null:componentIndex,category:classification,reviewEligible:!nonContract,
-   reason:nonContract?'not_a_contract_review_subject':componentIndex<0?'execution_identity_unresolved':classification!==base?classification==='UNCOVERED'?'executed_region_explicitly_excluded':'executed_region_scope_unknown':classifyComponent(component).toLowerCase()};
+   reason:nonContract?'not_a_contract_review_subject':componentIndex<0?'execution_identity_unresolved':classifyComponent(component).toLowerCase()};
  });
  const reported=proof?.traceCompleteness?.observedFrames;
  const observedFrames=unavailable?null:Number.isSafeInteger(reported)&&reported>=frames.length?reported:frames.length;
  const unreturnedFrames=observedFrames===null?null:observedFrames-frames.length;
- const complete=!unavailable&&executionComplete(proof);
+ const complete=!unavailable&&proof?.traceComplete===true&&unreturnedFrames===0&&(!proof.traceCompleteness||proof.traceCompleteness.status==='COMPLETE');
  const count=category=>instances.filter(i=>i.category===category).length;
  const addresses=new Set(),functions=new Set();
  for(const i of instances){const f=frames[i.index],c=i.componentIndex===null?undefined:components[i.componentIndex];

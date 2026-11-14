@@ -1,5 +1,6 @@
 import {fastestChangeLabel} from './fastest-change.mjs';
 import {reviewCoverage} from './review-coverage.mjs';
+import {auditSummary} from './audit-summary.mjs';
 // One evidence-to-copy model for the wallet and Passport. No new verdicts,
 // token amounts, permissions or person identities are inferred by this layer.
 export const states={
@@ -74,7 +75,7 @@ export function evidenceView(proof){
   const compactGaps=[...(reviewMissing?[`${reviewMissing} ${reviewMissing===1?'review remains':'reviews remain'} unconfirmed`]:[]),...(nodes.some(n=>!n.control.known)?['Some upgrade permissions']:[])];
   if(!proof.traceComplete)compactGaps.unshift('Complete transaction path');
   if(proof.reasons?.includes('production_assurance_incomplete'))compactGaps.push('Production proof assurance');
-  return {fastestChange:fastestChangeLabel(proof),pause,compactGaps,action:action(proof),status:states[proof.state]??states.UNKNOWN,state:proof.state,nodes,path:runtimePath(proof,nodes),pathConfirmed:!!proof.traceComplete&&(proof.traceFrames?.length??0)>0,
+  return {auditSummary:auditSummary(proof),fastestChange:fastestChangeLabel(proof),pause,compactGaps,action:action(proof),status:states[proof.state]??states.UNKNOWN,state:proof.state,nodes,path:runtimePath(proof,nodes),pathConfirmed:!!proof.traceComplete&&(proof.traceFrames?.length??0)>0,
     summary:proof.total?`${proof.covered} of ${proof.total} important parts have current verified review evidence${proof.traceComplete?'.':' · complete path not confirmed.'}`:'No complete review path established.',
     gaps:[...new Set(gaps)],conclusion,holders,demo:nodes.some(n=>n.demo)};
 }

@@ -5,15 +5,31 @@ import {snapDependencies} from './snap-dependencies.mjs';
 const snapDir=process.cwd();
 const diagnosticSimulation=process.env.POA_DIAGNOSTIC_SIMULATION==='true';
 const monitoringEnabled=process.env.POA_ENABLE_MONITORING==='true';
+// Test-only RPC hook (lifecycle e2e). Never in a release build: check-manifest.mjs and bundle-audit.mjs reject its name.
+const testHooks=process.env.POA_SNAP_TEST_HOOKS==='1';
 const monitoringUrl=process.env.POA_MONITORING_URL??'';if(monitoringEnabled){const u=new URL(monitoringUrl);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Monitoring requires a configured HTTPS operations origin');}
 const base=process.env.POA_API_URL??'http://localhost:4100';const url=new URL(base);
 const passport=new URL(process.env.POA_PASSPORT_URL??(url.protocol==='https:'?url.origin:'https://localhost:4443'));
 if(passport.protocol!=='https:'||passport.username||passport.password||passport.pathname!=='/')throw Error('Passport origin must use HTTPS for native Snap links');
 if(!['https:','http:'].includes(url.protocol)||url.username||url.password||url.pathname!=='/')throw Error('API must be an HTTPS origin or local HTTP origin');
 if(url.protocol==='http:'&&!['localhost','127.0.0.1'].includes(url.hostname))throw Error('Public APIs require HTTPS');
-await mkdir('dist',{recursive:true});
+// Task 8 transaction preview explorer (off by default; the release build keeps the runtime-proof flow, decision D-1).
+// POA_PREVIEW_URL: HTTPS origin without userinfo/path, or http://localhost|127.0.0.1:<port> for a local build only.
+// POA_PROOF_LINK_HOSTS: comma list of hostnames allowed for original-report links (default none).
+// POA_TASK8_MOCK_PROOF_METADATA_FILE: MOCK Task 3 metadata, accepted only in a local build.
+const task8=process.env.POA_TASK8_PREVIEW==='1';
+const previewUrl=task8?new URL(process.env.POA_PREVIEW_URL??''):null;
+if(task8&&(!['https:','http:'].includes(previewUrl.protocol)||previewUrl.username||previewUrl.password||previewUrl.pathname!=='/'||previewUrl.search||previewUrl.hash))throw Error('POA_PREVIEW_URL must be an origin without path, query or userinfo');
+const task8Local=task8&&previewUrl.protocol==='http:';
+if(task8Local&&!['localhost','127.0.0.1'].includes(previewUrl.hostname))throw Error('POA_PREVIEW_URL over http is allowed only for localhost');
+const proofLinkHosts=(process.env.POA_PROOF_LINK_HOSTS??'').split(',').map(h=>h.trim().toLowerCase()).filter(Boolean);
+if(proofLinkHosts.some(h=>!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(h)))throw Error('POA_PROOF_LINK_HOSTS must be plain hostnames');
+if(process.env.POA_TASK8_MOCK_PROOF_METADATA_FILE&&!task8Local)throw Error('MOCK proof metadata is allowed only in a local Task 8 build');
+const mockProofMetadata=task8Local&&process.env.POA_TASK8_MOCK_PROOF_METADATA_FILE?JSON.parse(await readFile(process.env.POA_TASK8_MOCK_PROOF_METADATA_FILE,'utf8')):[];
 await mkdir('images',{recursive:true});
 await copyFile(new URL('../../../frontend/public/logos/proofofaudits-mark.svg',import.meta.url),'images/icon.svg');
+// Exact release permission set (design 3.1). check-manifest.mjs asserts equality with this object.
+const RELEASE_PERMISSIONS=JSON.parse(await readFile(new URL('./release-permissions.json',import.meta.url),'utf8'));
 const devTrust=JSON.parse(await readFile('development-trust.json','utf8'));
 const local=url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname);
 const trust=process.env.POA_RUNTIME_TRUST_FILE?JSON.parse(await readFile(process.env.POA_RUNTIME_TRUST_FILE,'utf8')):local?devTrust:{trustDomain:'poa-production-unconfigured',policyVersions:['poa_policy_v2'],keys:[]};
@@ -45,12 +61,14 @@ if(!/^@[a-z0-9-]+\/[a-z0-9-]+$/.test(packageName))throw Error('Invalid Snap pack
 const platformVersion=JSON.parse(await readFile('node_modules/@metamask/snaps-sdk/package.json','utf8')).version;
 if(!/^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(platformVersion??''))throw Error('Invalid @metamask/snaps-sdk platformVersion');
 // Without endowment:cronjob MetaMask never calls onCronjob; a build without monitoring does not export it (CLI unused-exports validator).
-const entry=monitoringEnabled?{entryPoints:['src/index.jsx']}:{stdin:{contents:"export {proofPanel,onTransaction,onUserInput,onInstall,onUpdate,onHomePage} from './src/index.jsx';",resolveDir:snapDir,sourcefile:'<entry-without-cronjob>',loader:'js'}};
-const bundleBuild=await build({metafile:true,plugins:[snapDependencies(snapDir,{monitoring:monitoringEnabled})],...entry,jsx:'automatic',jsxImportSource:'@metamask/snaps-sdk',bundle:true,outfile:'dist/bundle.js',format:'cjs',platform:'browser',target:'es2022',define:{POA_DIAGNOSTIC_SIMULATION:JSON.stringify(diagnosticSimulation),POA_ENABLE_MONITORING:JSON.stringify(monitoringEnabled),POA_MONITORING_URL:JSON.stringify(monitoringUrl),POA_RUNTIME_TRUST:JSON.stringify(trust),POA_API_URL:JSON.stringify(url.origin),POA_PASSPORT_URL:JSON.stringify(passport.origin),POA_EXPLORER_ANALYSIS_LINK:JSON.stringify(process.env.POA_EXPLORER_ANALYSIS_LINK==='true'),POA_VERSION:JSON.stringify(version),POA_DEBUG:JSON.stringify(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))},legalComments:'none',minifyWhitespace:true,minifySyntax:true});
+if(testHooks&&(monitoringEnabled||diagnosticSimulation||!local))throw Error('Snap test hooks are allowed only in a local development build');
+const entry=monitoringEnabled?{entryPoints:['src/index.jsx']}:{stdin:{contents:"export {proofPanel,onTransaction,onSignature,onUserInput,onInstall,onUpdate,onHomePage} from './src/index.jsx';"+(testHooks?"export {onRpcRequest} from './src/test-hooks.mjs';":''),resolveDir:snapDir,sourcefile:'<entry-without-cronjob>',loader:'js'}};
+const bundleBuild=await build({metafile:true,plugins:[snapDependencies(snapDir,{monitoring:monitoringEnabled,task8})],...entry,jsx:'automatic',jsxImportSource:'@metamask/snaps-sdk',bundle:true,outfile:'dist/bundle.js',format:'cjs',platform:'browser',target:'es2022',define:{POA_DIAGNOSTIC_SIMULATION:JSON.stringify(diagnosticSimulation),POA_ENABLE_MONITORING:JSON.stringify(monitoringEnabled),POA_MONITORING_URL:JSON.stringify(monitoringUrl),POA_RUNTIME_TRUST:JSON.stringify(trust),POA_API_URL:JSON.stringify(url.origin),POA_PASSPORT_URL:JSON.stringify(passport.origin),POA_EXPLORER_ANALYSIS_LINK:JSON.stringify(process.env.POA_EXPLORER_ANALYSIS_LINK==='true'),POA_VERSION:JSON.stringify(version),POA_TASK8_PREVIEW:JSON.stringify(task8),POA_PREVIEW_URL:JSON.stringify(previewUrl?previewUrl.origin:''),POA_PROOF_LINK_HOSTS:JSON.stringify(proofLinkHosts),POA_TASK8_LOCAL:JSON.stringify(task8Local),POA_TASK8_MOCK_PROOF_METADATA:JSON.stringify(mockProofMetadata),POA_DEBUG:JSON.stringify(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname))},legalComments:'none',minifyWhitespace:true,minifySyntax:true});
 await writeFile('dist/bundle-inputs.json',JSON.stringify(bundleBuild.metafile,null,2)+'\n');
 const manifest={version,description:'Check live review evidence before signing.',proposedName:diagnosticSimulation?'POA Simulation Test':version.includes('-rc.')?'POA Release Candidate':'Proof Before Sign',repository:{type:'git',url:'https://github.com/ProofOfAudits/proof-before-sign-snap.git'},
   source:{shasum:'',location:{npm:{filePath:'dist/bundle.js',iconPath:'images/icon.svg',packageName,registry:'https://registry.npmjs.org/'}}},
-  initialPermissions:{'endowment:lifecycle-hooks':{},snap_dialog:{},'endowment:transaction-insight':{},'endowment:page-home':{},'endowment:network-access':{},snap_manageState:{}},platformVersion,manifestVersion:'0.1'};
+  initialPermissions:{...RELEASE_PERMISSIONS},platformVersion,manifestVersion:'0.1'};
+if(testHooks)manifest.initialPermissions['endowment:rpc']={dapps:true,snaps:false};
 if(monitoringEnabled){manifest.initialPermissions['snap_notify']={};manifest.initialPermissions['endowment:cronjob']={jobs:[{expression:'*/15 * * * *',request:{method:'poa_pollAlerts'}}]};}
 manifest.source.shasum=snapChecksum(manifest,await readFile('dist/bundle.js'),await readFile('images/icon.svg'));
 await writeFile('snap.manifest.json',JSON.stringify(manifest,null,2)+'\n');
