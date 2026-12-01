@@ -1,0 +1,272 @@
+{
+  "note": "Read-only simulation request; unsigned transaction shape; never signed or broadcast; no funds",
+  "label": "usdc-transfer",
+  "trustFile": "snap/trust/production-ethereum-v2.json",
+  "trustDomain": "poa-production-ethereum-v1",
+  "request": {
+    "method": "POST",
+    "url": "https://proofofaudits.com/api/proof/analyze",
+    "headers": {
+      "content-type": "application/json",
+      "x-poa-nonce": "45aa5ec0-2493-42e0-a192-b51f559db9dd",
+      "x-poa-snap-version": "0.5.1",
+      "x-poa-runtime-schema": "poa-runtime-v1",
+      "x-poa-calldata-sha256": "3a16933c65788ae64719cfcfbab47a9eb09ee868389411c200916f0d91d6411a",
+      "x-poa-request-sha256": "e2d597d94861425ebd1e68002076f3bd1afc0ff56ea61d0af7382dd76d8a6496"
+    },
+    "body": {
+      "chainId": "1",
+      "from": "0x000000000000000000000000000000000000dead",
+      "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000",
+      "value": "0"
+    },
+    "sentAt": "2026-10-17T09:13:09.565Z"
+  },
+  "response": {
+    "status": 200,
+    "elapsedMs": 1922,
+    "snapTimeoutMs": 9000,
+    "withinSnapTimeout": true,
+    "headers": {
+      "date": "Sat, 17 Oct 2026 09:13:09 GMT",
+      "content-type": "application/json; charset=utf-8",
+      "x-poa-request-id": "req-3"
+    },
+    "body": {
+      "schemaVersion": "poa_transaction_evidence_v1",
+      "state": "UNKNOWN",
+      "chainId": "1",
+      "target": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "function": "0xa9059cbb",
+      "components": [],
+      "covered": 0,
+      "total": 0,
+      "traceComplete": false,
+      "reasons": [
+        "unknown_protocol_no_released_evidence"
+      ],
+      "staticRelationships": [],
+      "passportUrl": "/proof/transaction/fa5c4a68-9fdb-4513-a4e1-1c010f34a00f",
+      "privacy": {
+        "persistedWalletAddress": false,
+        "persistedCalldata": false
+      },
+      "block": {
+        "number": "0x18ff3e6",
+        "hash": "0x54f036600adff44cd859f92e9c341db261b59cb4a1f91845dd1440a756e1cad1",
+        "stateRoot": "0x143d2c16a9e269de04536079564f43b66524c95bbb4bf6f6ff4e69776e407fa1"
+      },
+      "evidenceEpochUsed": 1,
+      "resolution": {
+        "proxy": "UNRESOLVED",
+        "implementation": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "deploymentRuntimeHash": "0xd80d4b7c890cb9d6a4893e6b52bc34b56b25335cb13716e0d1d31383e6b41505"
+      },
+      "timings": {
+        "totalMs": 737,
+        "stages": {
+          "block": 558,
+          "fingerprint": 47
+        },
+        "rpc": {
+          "calls": 4,
+          "methods": {
+            "eth_chainId": 1,
+            "eth_getBlockByNumber": 2,
+            "eth_getCode": 1
+          },
+          "traceCalls": 0,
+          "proofCalls": 0,
+          "cacheHits": 0,
+          "credits": null,
+          "elapsedMs": 738
+        }
+      },
+      "transaction": {
+        "chainId": "1",
+        "from": "0x000000000000000000000000000000000000dead",
+        "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "value": "0",
+        "data": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "controllerEvidence": [],
+      "presentationFacts": [],
+      "sinceReview": {
+        "schemaVersion": "poa_since_review_v1",
+        "state": "UNKNOWN",
+        "currentMatch": "UNKNOWN",
+        "transactionImpact": "IMPACT_UNKNOWN",
+        "monitoringStartedAt": null,
+        "monitoringStartedBlock": null,
+        "checkedThrough": null,
+        "historyComplete": false,
+        "coverageBasis": "BLOCK_END_OBSERVATIONS_ONLY",
+        "freshness": "UNKNOWN",
+        "relevantChanges": [],
+        "reviewImpact": [],
+        "distance": {
+          "code": 0,
+          "routing": 0,
+          "control": 0,
+          "openGaps": 0
+        },
+        "whyNotCurrent": [],
+        "limitations": [
+          "RPC state observations are not independently verified Merkle state proofs.",
+          "Complete change history is not established.",
+          "Observations compare block-end states; changes between observations can be missed.",
+          "Change monitoring is delayed or unavailable.",
+          "Incomplete execution path prevents a claim that a change does not affect this transaction."
+        ]
+      },
+      "reviewBaseline": null,
+      "check": {
+        "schemaVersion": "poa.check.v1",
+        "checkId": "fa5c4a68-9fdb-4513-a4e1-1c010f34a00f",
+        "passportUrl": "/proof/transaction/fa5c4a68-9fdb-4513-a4e1-1c010f34a00f",
+        "evidenceSchema": "poa_transaction_evidence_v1",
+        "protocol": {
+          "name": null,
+          "network": null,
+          "market": null,
+          "source": null
+        },
+        "transaction": {
+          "chainId": "1",
+          "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "value": "0",
+          "selector": "0xa9059cbb",
+          "decoded": null,
+          "title": "Contract transaction",
+          "functionClass": "unknown"
+        },
+        "liveExecution": {
+          "proxy": null,
+          "implementation": null,
+          "runtimeCodeHash": null,
+          "block": {
+            "number": "0x18ff3e6",
+            "hash": "0x54f036600adff44cd859f92e9c341db261b59cb4a1f91845dd1440a756e1cad1"
+          },
+          "traceComplete": false,
+          "executionPath": [],
+          "pathChange": {
+            "state": "UNKNOWN",
+            "newHops": [],
+            "newImplementation": false,
+            "newCode": false,
+            "basis": "Complete execution path not established."
+          }
+        },
+        "review": {
+          "codeMatch": "UNKNOWN",
+          "functionEvidence": "NOT_PROVEN",
+          "executionPathEvidence": "UNKNOWN",
+          "hopsReviewed": 0,
+          "hops": 0,
+          "auditor": null,
+          "reviewer": null,
+          "report": null,
+          "scope": null,
+          "auditDate": null,
+          "reviewAgeDays": null,
+          "demo": false,
+          "findings": {
+            "state": "NOT_APPLICABLE",
+            "affectingPath": 0,
+            "fixed": 0,
+            "rechecked": 0,
+            "unresolved": 0,
+            "items": []
+          }
+        },
+        "deployment": {
+          "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+          "chainId": "1",
+          "changedSinceReview": "UNKNOWN",
+          "continuity": "UNKNOWN",
+          "transactionImpact": "IMPACT_UNKNOWN",
+          "observationBlock": null,
+          "monitoringStartedAt": null,
+          "distance": {
+            "code": 0,
+            "routing": 0,
+            "control": 0,
+            "openGaps": 0
+          },
+          "lastMeaningfulChange": null,
+          "whyNotCurrent": []
+        },
+        "controls": [],
+        "missingFacts": [
+          "Complete execution path",
+          "Protocol identity",
+          "Review-time execution path",
+          "Fresh deployment monitoring",
+          "Upgrade controller",
+          "Key-holder identities",
+          "Pause authority"
+        ],
+        "ingestion": {
+          "status": "NOT_REQUIRED"
+        },
+        "verdict": {
+          "state": "UNKNOWN",
+          "reasonCodes": [
+            "EXECUTION_PATH_INCOMPLETE",
+            "NO_RUNTIME_COMPONENTS"
+          ],
+          "engine": "poa_check_verdict_v1"
+        }
+      },
+      "onchainActivity": [],
+      "runtimeProof": {
+        "payloadType": "application/vnd.poa.runtime-proof.v1+json",
+        "payload": "eyJhbmFseXNpc0Jsb2NrIjp7Imhhc2giOiIweDU0ZjAzNjYwMGFkZmY0NGNkODU5ZjkyZTljMzQxZGIyNjFiNTljYjRhMWY5MTg0NWRkMTQ0MGE3NTZlMWNhZDEiLCJudW1iZXIiOiIweDE4ZmYzZTYiLCJzdGF0ZVJvb3QiOiIweDE0M2QyYzE2YTllMjY5ZGUwNDUzNjA3OTU2NGY0M2I2NjUyNGM5NWJiYjRiZjZmNmZmNGU2OTc3NmU0MDdmYTEifSwiYW5hbHlzaXNJZCI6ImZhNWM0YTY4LTlmZGItNDUxMy1hNGUxLTFjMDEwZjM0YTAwZiIsImNoYWluSWQiOiIxIiwiY29udHJvbFJlc3VsdCI6eyJhdXRob3JpdGllcyI6W10sImNhcGFiaWxpdHlHcmFwaCI6bnVsbH0sImNvbnRyb2xsZXJNYW5pZmVzdCI6W10sImNvdmVyYWdlRGVjaXNpb25zIjpbXSwiZXZpZGVuY2VFcG9jaCI6MSwiZXZpZGVuY2VSb290U2hhMjU2IjoiYWEzMmNiNjkxNmI4ZWU1ZGYxMGU4MGNiOGUxMzQ3NzlmOGQ1M2IxYTEwMTY2MWYzNTVlM2YyYjI4NWE2NjNiMyIsImV2aWRlbmNlU25hcHNob3RzIjpbXSwiZXhlY3V0aW9uR3JhcGhSb290U2hhMjU2IjpudWxsLCJleHBpcmVzQXQiOiIyMDI2LTEwLTE3VDA5OjE0OjExLjAzM1oiLCJpc3N1ZWRBdCI6IjIwMjYtMTAtMTdUMDk6MTM6MTEuMDMzWiIsIm5vbmNlIjoiNDVhYTVlYzAtMjQ5My00MmUwLWExOTItYjUxZjU1OWRiOWRkIiwib3ZlcmFsbFJlc3VsdCI6IlVOS05PV04iLCJwb2xpY3kiOm51bGwsInBvbGljeVZlcnNpb24iOiJwb2FfcG9saWN5X3YyIiwicHJvb2YiOnsiYmxvY2siOnsiaGFzaCI6IjB4NTRmMDM2NjAwYWRmZjQ0Y2Q4NTlmOTJlOWMzNDFkYjI2MWI1OWNiNGExZjkxODQ1ZGQxNDQwYTc1NmUxY2FkMSIsIm51bWJlciI6IjB4MThmZjNlNiIsInN0YXRlUm9vdCI6IjB4MTQzZDJjMTZhOWUyNjlkZTA0NTM2MDc5NTY0ZjQzYjY2NTI0Yzk1YmJiNGJmNmY2ZmY0ZTY5Nzc2ZTQwN2ZhMSJ9LCJjaGFpbklkIjoiMSIsImNoZWNrIjp7ImNoZWNrSWQiOiJmYTVjNGE2OC05ZmRiLTQ1MTMtYTRlMS0xYzAxMGYzNGEwMGYiLCJjb250cm9scyI6W10sImRlcGxveW1lbnQiOnsiYWRkcmVzcyI6IjB4YTBiODY5OTFjNjIxOGIzNmMxZDE5ZDRhMmU5ZWIwY2UzNjA2ZWI0OCIsImNoYWluSWQiOiIxIiwiY2hhbmdlZFNpbmNlUmV2aWV3IjoiVU5LTk9XTiIsImNvbnRpbnVpdHkiOiJVTktOT1dOIiwiZGlzdGFuY2UiOnsiY29kZSI6MCwiY29udHJvbCI6MCwib3BlbkdhcHMiOjAsInJvdXRpbmciOjB9LCJsYXN0TWVhbmluZ2Z1bENoYW5nZSI6bnVsbCwibW9uaXRvcmluZ1N0YXJ0ZWRBdCI6bnVsbCwib2JzZXJ2YXRpb25CbG9jayI6bnVsbCwidHJhbnNhY3Rpb25JbXBhY3QiOiJJTVBBQ1RfVU5LTk9XTiIsIndoeU5vdEN1cnJlbnQiOltdfSwiZXZpZGVuY2VTY2hlbWEiOiJwb2FfdHJhbnNhY3Rpb25fZXZpZGVuY2VfdjEiLCJpbmdlc3Rpb24iOnsic3RhdHVzIjoiTk9UX1JFUVVJUkVEIn0sImxpdmVFeGVjdXRpb24iOnsiYmxvY2siOnsiaGFzaCI6IjB4NTRmMDM2NjAwYWRmZjQ0Y2Q4NTlmOTJlOWMzNDFkYjI2MWI1OWNiNGExZjkxODQ1ZGQxNDQwYTc1NmUxY2FkMSIsIm51bWJlciI6IjB4MThmZjNlNiJ9LCJleGVjdXRpb25QYXRoIjpbXSwiaW1wbGVtZW50YXRpb24iOm51bGwsInBhdGhDaGFuZ2UiOnsiYmFzaXMiOiJDb21wbGV0ZSBleGVjdXRpb24gcGF0aCBub3QgZXN0YWJsaXNoZWQuIiwibmV3Q29kZSI6ZmFsc2UsIm5ld0hvcHMiOltdLCJuZXdJbXBsZW1lbnRhdGlvbiI6ZmFsc2UsInN0YXRlIjoiVU5LTk9XTiJ9LCJwcm94eSI6bnVsbCwicnVudGltZUNvZGVIYXNoIjpudWxsLCJ0cmFjZUNvbXBsZXRlIjpmYWxzZX0sIm1pc3NpbmdGYWN0cyI6WyJDb21wbGV0ZSBleGVjdXRpb24gcGF0aCIsIlByb3RvY29sIGlkZW50aXR5IiwiUmV2aWV3LXRpbWUgZXhlY3V0aW9uIHBhdGgiLCJGcmVzaCBkZXBsb3ltZW50IG1vbml0b3JpbmciLCJVcGdyYWRlIGNvbnRyb2xsZXIiLCJLZXktaG9sZGVyIGlkZW50aXRpZXMiLCJQYXVzZSBhdXRob3JpdHkiXSwicGFzc3BvcnRVcmwiOiIvcHJvb2YvdHJhbnNhY3Rpb24vZmE1YzRhNjgtOWZkYi00NTEzLWE0ZTEtMWMwMTBmMzRhMDBmIiwicHJvdG9jb2wiOnsibWFya2V0IjpudWxsLCJuYW1lIjpudWxsLCJuZXR3b3JrIjpudWxsLCJzb3VyY2UiOm51bGx9LCJyZXZpZXciOnsiYXVkaXREYXRlIjpudWxsLCJhdWRpdG9yIjpudWxsLCJjb2RlTWF0Y2giOiJVTktOT1dOIiwiZGVtbyI6ZmFsc2UsImV4ZWN1dGlvblBhdGhFdmlkZW5jZSI6IlVOS05PV04iLCJmaW5kaW5ncyI6eyJhZmZlY3RpbmdQYXRoIjowLCJmaXhlZCI6MCwiaXRlbXMiOltdLCJyZWNoZWNrZWQiOjAsInN0YXRlIjoiTk9UX0FQUExJQ0FCTEUiLCJ1bnJlc29sdmVkIjowfSwiZnVuY3Rpb25FdmlkZW5jZSI6Ik5PVF9QUk9WRU4iLCJob3BzIjowLCJob3BzUmV2aWV3ZWQiOjAsInJlcG9ydCI6bnVsbCwicmV2aWV3QWdlRGF5cyI6bnVsbCwicmV2aWV3ZXIiOm51bGwsInNjb3BlIjpudWxsfSwic2NoZW1hVmVyc2lvbiI6InBvYS5jaGVjay52MSIsInRyYW5zYWN0aW9uIjp7ImNoYWluSWQiOiIxIiwiZGVjb2RlZCI6bnVsbCwiZnVuY3Rpb25DbGFzcyI6InVua25vd24iLCJzZWxlY3RvciI6IjB4YTkwNTljYmIiLCJ0aXRsZSI6IkNvbnRyYWN0IHRyYW5zYWN0aW9uIiwidG8iOiIweGEwYjg2OTkxYzYyMThiMzZjMWQxOWQ0YTJlOWViMGNlMzYwNmViNDgiLCJ2YWx1ZSI6IjAifSwidmVyZGljdCI6eyJlbmdpbmUiOiJwb2FfY2hlY2tfdmVyZGljdF92MSIsInJlYXNvbkNvZGVzIjpbIkVYRUNVVElPTl9QQVRIX0lOQ09NUExFVEUiLCJOT19SVU5USU1FX0NPTVBPTkVOVFMiXSwic3RhdGUiOiJVTktOT1dOIn19LCJjb21wb25lbnRzIjpbXSwiY29udHJvbGxlckV2aWRlbmNlIjpbXSwiY292ZXJlZCI6MCwiZXZpZGVuY2VFcG9jaFVzZWQiOjEsImZ1bmN0aW9uIjoiMHhhOTA1OWNiYiIsIm9uY2hhaW5BY3Rpdml0eSI6W10sInBhc3Nwb3J0VXJsIjoiL3Byb29mL3RyYW5zYWN0aW9uL2ZhNWM0YTY4LTlmZGItNDUxMy1hNGUxLTFjMDEwZjM0YTAwZiIsInByZXNlbnRhdGlvbkZhY3RzIjpbXSwicHJpdmFjeSI6eyJwZXJzaXN0ZWRDYWxsZGF0YSI6ZmFsc2UsInBlcnNpc3RlZFdhbGxldEFkZHJlc3MiOmZhbHNlfSwicmVhc29ucyI6WyJ1bmtub3duX3Byb3RvY29sX25vX3JlbGVhc2VkX2V2aWRlbmNlIl0sInJlc29sdXRpb24iOnsiZGVwbG95bWVudFJ1bnRpbWVIYXNoIjoiMHhkODBkNGI3Yzg5MGNiOWQ2YTQ4OTNlNmI1MmJjMzRiNTZiMjUzMzVjYjEzNzE2ZTBkMWQzMTM4M2U2YjQxNTA1IiwiaW1wbGVtZW50YXRpb24iOiIweGEwYjg2OTkxYzYyMThiMzZjMWQxOWQ0YTJlOWViMGNlMzYwNmViNDgiLCJwcm94eSI6IlVOUkVTT0xWRUQifSwicmV2aWV3QmFzZWxpbmUiOm51bGwsInNjaGVtYVZlcnNpb24iOiJwb2FfdHJhbnNhY3Rpb25fZXZpZGVuY2VfdjEiLCJzaW5jZVJldmlldyI6eyJjaGVja2VkVGhyb3VnaCI6bnVsbCwiY292ZXJhZ2VCYXNpcyI6IkJMT0NLX0VORF9PQlNFUlZBVElPTlNfT05MWSIsImN1cnJlbnRNYXRjaCI6IlVOS05PV04iLCJkaXN0YW5jZSI6eyJjb2RlIjowLCJjb250cm9sIjowLCJvcGVuR2FwcyI6MCwicm91dGluZyI6MH0sImZyZXNobmVzcyI6IlVOS05PV04iLCJoaXN0b3J5Q29tcGxldGUiOmZhbHNlLCJsaW1pdGF0aW9ucyI6WyJSUEMgc3RhdGUgb2JzZXJ2YXRpb25zIGFyZSBub3QgaW5kZXBlbmRlbnRseSB2ZXJpZmllZCBNZXJrbGUgc3RhdGUgcHJvb2ZzLiIsIkNvbXBsZXRlIGNoYW5nZSBoaXN0b3J5IGlzIG5vdCBlc3RhYmxpc2hlZC4iLCJPYnNlcnZhdGlvbnMgY29tcGFyZSBibG9jay1lbmQgc3RhdGVzOyBjaGFuZ2VzIGJldHdlZW4gb2JzZXJ2YXRpb25zIGNhbiBiZSBtaXNzZWQuIiwiQ2hhbmdlIG1vbml0b3JpbmcgaXMgZGVsYXllZCBvciB1bmF2YWlsYWJsZS4iLCJJbmNvbXBsZXRlIGV4ZWN1dGlvbiBwYXRoIHByZXZlbnRzIGEgY2xhaW0gdGhhdCBhIGNoYW5nZSBkb2VzIG5vdCBhZmZlY3QgdGhpcyB0cmFuc2FjdGlvbi4iXSwibW9uaXRvcmluZ1N0YXJ0ZWRBdCI6bnVsbCwibW9uaXRvcmluZ1N0YXJ0ZWRCbG9jayI6bnVsbCwicmVsZXZhbnRDaGFuZ2VzIjpbXSwicmV2aWV3SW1wYWN0IjpbXSwic2NoZW1hVmVyc2lvbiI6InBvYV9zaW5jZV9yZXZpZXdfdjEiLCJzdGF0ZSI6IlVOS05PV04iLCJ0cmFuc2FjdGlvbkltcGFjdCI6IklNUEFDVF9VTktOT1dOIiwid2h5Tm90Q3VycmVudCI6W119LCJzdGF0ZSI6IlVOS05PV04iLCJzdGF0aWNSZWxhdGlvbnNoaXBzIjpbXSwidGFyZ2V0IjoiMHhhMGI4Njk5MWM2MjE4YjM2YzFkMTlkNGEyZTllYjBjZTM2MDZlYjQ4IiwidGltaW5ncyI6eyJycGMiOnsiY2FjaGVIaXRzIjowLCJjYWxscyI6NCwiY3JlZGl0cyI6bnVsbCwiZWxhcHNlZE1zIjo3MzgsIm1ldGhvZHMiOnsiZXRoX2NoYWluSWQiOjEsImV0aF9nZXRCbG9ja0J5TnVtYmVyIjoyLCJldGhfZ2V0Q29kZSI6MX0sInByb29mQ2FsbHMiOjAsInRyYWNlQ2FsbHMiOjB9LCJzdGFnZXMiOnsiYmxvY2siOjU1OCwiZmluZ2VycHJpbnQiOjQ3fSwidG90YWxNcyI6NzM3fSwidG90YWwiOjAsInRyYWNlQ29tcGxldGUiOmZhbHNlLCJ0cmFuc2FjdGlvbiI6eyJjaGFpbklkIjoiMSIsImRhdGEiOiIweGE5MDU5Y2JiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwZGVhZDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJmcm9tIjoiMHgwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBkZWFkIiwidG8iOiIweGEwYjg2OTkxYzYyMThiMzZjMWQxOWQ0YTJlOWViMGNlMzYwNmViNDgiLCJ2YWx1ZSI6IjAifX0sInJlcXVlc3RCaW5kaW5nIjp7ImNhbGxkYXRhU2hhMjU2IjoiM2ExNjkzM2M2NTc4OGFlNjQ3MTljZmNmYmFiNDdhOWViMDllZTg2ODM4OTQxMWMyMDA5MTZmMGQ5MWQ2NDExYSIsInRhcmdldCI6IjB4YTBiODY5OTFjNjIxOGIzNmMxZDE5ZDRhMmU5ZWIwY2UzNjA2ZWI0OCIsInZhbHVlIjoiMCJ9LCJzY2hlbWFWZXJzaW9uIjoicG9hLXJ1bnRpbWUtdjEiLCJ0cmFuc2FjdGlvbkZpbmdlcnByaW50U2hhMjU2IjoiZTJkNTk3ZDk0ODYxNDI1ZWJkMWU2ODAwMjA3NmYzYmQxYWZjMGZmNTZlYTYxZDBhZjczODJkZDc2ZDhhNjQ5NiIsInVzZXJTdGF0ZSI6Ik5PVCBWRVJJRklFRCIsIndhcm5pbmdzIjpbInVua25vd25fcHJvdG9jb2xfbm9fcmVsZWFzZWRfZXZpZGVuY2UiXSwid2Vha2VzdExpbmsiOiJ1bmtub3duX3Byb3RvY29sX25vX3JlbGVhc2VkX2V2aWRlbmNlIn0=",
+        "signatures": [
+          {
+            "keyid": "poa-google-runtime-v1",
+            "sig": "s+MJleJozUmcER1x2s8kumq93uFiTphA4PrG9SVYZPvnlOO7dWufDVCHUPxEHXxHd6pxaCYkg3STmZej9vm6Cw=="
+          }
+        ]
+      }
+    }
+  },
+  "verification": {
+    "verified": true,
+    "error": null,
+    "stage": "done",
+    "state": "UNKNOWN",
+    "verdict": "UNKNOWN",
+    "counts": {
+      "reviewed": 0,
+      "changed": 0,
+      "unknown": 0,
+      "excluded": 0,
+      "unresolved": null,
+      "total": 0
+    },
+    "signer": {
+      "keyids": [
+        "poa-google-runtime-v1"
+      ],
+      "policyVersion": "poa_policy_v2",
+      "issuedAt": "2026-10-17T09:13:11.033Z",
+      "expiresAt": "2026-10-17T09:14:11.033Z",
+      "evidenceEpoch": 1,
+      "analysisBlock": {
+        "hash": "0x54f036600adff44cd859f92e9c341db261b59cb4a1f91845dd1440a756e1cad1",
+        "number": "0x18ff3e6",
+        "stateRoot": "0x143d2c16a9e269de04536079564f43b66524c95bbb4bf6f6ff4e69776e407fa1"
+      }
+    },
+    "components": [],
+    "reasons": [
+      "unknown_protocol_no_released_evidence"
+    ],
+    "policy": null,
+    "passportUrl": "/proof/transaction/fa5c4a68-9fdb-4513-a4e1-1c010f34a00f"
+  },
+  "outcome": "PASS"
+}

@@ -1,0 +1,4 @@
+# Build outputs. The release values are recorded in release-hashes.json at the repository root.
+/dist/
+/images/
+/*.tgz

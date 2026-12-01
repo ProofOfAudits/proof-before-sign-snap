@@ -1,0 +1,38 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+import {scenario} from './poa-helpers.mjs';
+import {claim,wide} from './poa-mock-fixtures.mjs';
+import {loadPoa,elements,textOf,buttonNames} from './poa-load.mjs';
+const HOSTS=['reports.example.org'];
+const meta=async()=>{const p=await loadPoa();return JSON.parse(await readFile(new URL('./fixtures/task8/mock-proof-metadata.MOCK.json',import.meta.url),'utf8')).map(p.parseTask3Metadata);};
+test('T8-038 exclusion shown for that report; other report independent',async()=>{
+ const s=await scenario({t7:{results:[{frames:[0],verdict:'firm_attested_function',claims:[claim(),claim({claimId:'claim-2',auditReportId:'report-2',firmId:'firm-2',result:'inapplicable',exclusions:['fn1:deposit']})]}]}});
+ const f=s.display.frames[0];const v=f.claims.map(c=>s.poa.claimView(c,[],HOSTS));
+ assert.match(v[0].title,/firm-1 · applies/);assert.match(v[1].title,/firm-2 · does not apply/);assert.ok(v[1].lines.some(l=>l.label==='Excluded in this report'&&/fn1:deposit/.test(l.value)));
+ assert.ok(!v[0].lines.some(l=>l.label==='Excluded in this report'));assert.equal(f.coverageLabel,'Firm-attested function scope');
+});
+test('T8-043 reportedly_fixed_not_rechecked text',async()=>{const s=await scenario({t7:{results:[{frames:[0],verdict:'firm_attested_function',claims:[claim({findings:[{findingId:'H-2',severity:'high',state:'reportedly_fixed_not_rechecked',recheckProofRefs:[]}]})]}]}});
+ const v=s.poa.claimView(s.display.frames[0].claims[0],[],HOSTS);assert.deepEqual(v.findings,['HIGH H-2: Reported fixed, not independently rechecked']);assert.equal(s.display.openSerious,1);});
+test('T8-044 two firms, one excludes one includes: both listed, conflict noted',async()=>{
+ const s=await scenario({t7:{results:[{frames:[0],verdict:'firm_attested_function',claims:[claim(),claim({claimId:'c2',auditReportId:'report-2',firmId:'firm-2',result:'inapplicable',exclusions:['fn1:deposit']})]}]}});
+ const f=s.display.frames[0];assert.equal(s.poa.reportsDisagree(f),true);const ui=s.poa.proofsScreen(s.display,f,[],HOSTS,false);
+ assert.match(textOf(ui),/Independent reports disagree/);assert.deepEqual(buttonNames(ui).filter(n=>n.startsWith('poa8:claim:')),['poa8:claim:0:0','poa8:claim:0:1']);
+});
+test('T8-064 javascript:, data:, file:, http: not links',async()=>{const {safeProofLink}=await loadPoa();
+ for(const u of ['javascript:alert(1)','data:text/html,<b>x</b>','file:///etc/passwd','http://reports.example.org/a.pdf','ftp://reports.example.org/a','//reports.example.org/a','reports.example.org/a',' https://evil.test',42,null])assert.equal(safeProofLink(u,HOSTS),null,String(u));});
+test('T8-065 https://trusted.org@evil.test rejected',async()=>{const {safeProofLink}=await loadPoa();
+ assert.equal(safeProofLink('https://trusted.org@evil.test',['trusted.org']),null);assert.equal(new URL('https://trusted.org@evil.test').hostname,'evil.test');
+ for(const u of ['https://reports.example.org.evil.test/a','https://evil.test/reports.example.org','https://reports.example.org:8443/a','https://user:pw@reports.example.org/a','https://xreports.example.org/a'])assert.equal(safeProofLink(u,HOSTS),null,u);
+ const m=await meta();const v=(await loadPoa()).claimView(claim({reportSha256:'1'.repeat(64)}),m,HOSTS);assert.equal(v.link,null);});
+test('T8-066 allowlisted https link accepted',async()=>{const {safeProofLink,claimView,claimScreen}=await loadPoa();
+ assert.equal(safeProofLink('https://reports.example.org/report-1.pdf',HOSTS),'https://reports.example.org/report-1.pdf');assert.equal(safeProofLink('https://REPORTS.example.org./r.pdf',HOSTS),'https://reports.example.org./r.pdf');
+ assert.equal(safeProofLink('https://reports.example.org/r.pdf',[]),null,'default allowlist is empty');
+ const m=await meta();const v=claimView(claim(),m,HOSTS);assert.equal(v.link,'https://reports.example.org/report-1.pdf');assert.match(v.originalLabel,/opens only when you select the link/);
+ const s=await scenario({t7:'all:firm_attested_function'});const ui=claimScreen(s.display,s.display.frames[0],0,m,HOSTS,false);
+ assert.deepEqual(elements(ui,'Link').map(l=>l.props.href),['https://reports.example.org/report-1.pdf']);
+ assert.equal(elements(s.poa.summaryScreen(s.display,false),'Link').length,0,'no link before the user opens a claim');
+ const cite=v.lines.find(l=>l.label==='Citation');assert.equal(cite.value,'page 12, section 4.2');});
+test('T8-067 missing original: Original proof unavailable + hash',async()=>{const {claimView}=await loadPoa();const v=claimView(claim({available:false}),[],HOSTS);
+ assert.equal(v.originalLabel,'Original proof unavailable');assert.equal(v.link,null);assert.ok(v.lines.some(l=>l.label==='Report sha256'&&l.copy==='ef'.repeat(32)));});
+test('T8-082 as-of revision label and Re-run preview',async()=>{const s=await scenario({frames:wide(2),t7:'all:firm_attested_function'});
+ const ui=s.poa.claimScreen(s.display,s.display.frames[0],0,[],HOSTS,false);assert.match(textOf(ui),/As of evidence revision r7, checked 20/);assert.ok(buttonNames(ui).includes('poa8:retry'));
+ const stale=await scenario({t7:{results:[{frames:[0],verdict:'firm_attested_function'}],snapshot:{watchFreshnessState:'stale'}}});assert.match(s.poa.asOfLabel(stale.display),/\(not current\)$/);});

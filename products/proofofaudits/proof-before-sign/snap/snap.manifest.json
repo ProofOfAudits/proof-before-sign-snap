@@ -1,5 +1,5 @@
 {
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Check live review evidence before signing.",
   "proposedName": "Proof Before Sign",
   "repository": {
@@ -7,7 +7,7 @@
     "url": "https://github.com/ProofOfAudits/proof-before-sign-snap.git"
   },
   "source": {
-    "shasum": "IKO3fE1SqGLQmBxMCIWFftEURWJMf+2vFEn5yKODyBw=",
+    "shasum": "H7qMWhjpEYTf51dd3F7VbiNAtFz7w/czupKlG3xqIUg=",
     "location": {
       "npm": {
         "filePath": "dist/bundle.js",

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ProofOfAudits/proof-before-sign-snap/agent-rules/rules.schema.json",
+  "title": "Proof Before Sign agent rules v1",
+  "description": "Rules a wallet owner sets for an AI agent that signs Ethereum mainnet transactions. The guard freezes them when it is created. The agent cannot change them, and every rule can only make the guard stricter. Missing or unauthenticated evidence always denies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "minimumCallEvidence", "maxCallsBelowMinimum", "denyChangedCode", "requireCompleteTrace"],
+  "properties": {
+    "schema": { "const": "poa-agent-rules-v1" },
+    "minimumCallEvidence": {
+      "enum": ["byte-match", "in-scope", "none"],
+      "description": "The weakest per-call audit status a call may have. byte-match: the deployed code is the build of the reviewed commit. in-scope: a public audit report names the file (or byte-match). none: per-call evidence is not required."
+    },
+    "maxCallsBelowMinimum": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many contract calls may fall below minimumCallEvidence (no-audit or not-checked count as below every minimum)."
+    },
+    "denyChangedCode": {
+      "type": "boolean",
+      "description": "Deny when any component's live code differs from the reviewed version."
+    },
+    "requireCompleteTrace": {
+      "type": "boolean",
+      "description": "Deny when the service could not establish the complete execution path."
+    },
+    "requireReleasedVerifiedResult": {
+      "type": "boolean",
+      "description": "Deny unless the signed overall result is VERIFIED (released review evidence covers the exact live code and path)."
+    },
+    "allowedTargets": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^0x[0-9a-f]{40}$" },
+      "description": "If present, the transaction's to address must be one of these (lower-case)."
+    },
+    "maxValueWei": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,77})$",
+      "description": "If present, the maximum ETH value in wei."
+    }
+  }
+}

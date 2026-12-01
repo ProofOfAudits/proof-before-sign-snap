@@ -16,6 +16,11 @@ export const CALL_EVIDENCE_STATUSES=['byte-match','in-scope','no-audit','not-che
 export const CALL_EVIDENCE_REASONS=['evidence_data_unavailable','trace_unavailable','size_limit','evaluation_failed'];
 export const CALL_EVIDENCE_LIMITS={calls:1024,sourcesPerCall:8,quote:2000,note:1000,url:2048,text:512,bytes:262144};
 export const STATUS_LABELS={'byte-match':'Byte-for-byte match','in-scope':'In audit scope','no-audit':'No audit found','not-checked':'Not checked'};
+// Weak credits (rule R5, the website's evidencePanel.ts WEAK_LABEL): optional `weak` on a scope source and on an in-scope
+// call whose credits are all weak. Absent on every other source and call, so proofs without weak credits are unchanged.
+export const WEAK_LABELS={'earlier-version':'an earlier version was reviewed','commit-not-public':'reviewed commit not public',inferred:'inferred'};
+const weakOk=v=>Object.hasOwn(WEAK_LABELS,v);
+const keysWithWeak=(o,keys)=>exactKeys(o,keys)||(plain(o)&&Object.hasOwn(o,'weak')&&weakOk(o.weak)&&exactKeys(o,[...keys,'weak']));
 const COUNT_KEY={'byte-match':'byteMatch','in-scope':'inScope','no-audit':'noAudit','not-checked':'notChecked'};
 const L=CALL_EVIDENCE_LIMITS;
 const plain=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
@@ -30,12 +35,12 @@ const lower=v=>String(v??'').toLowerCase();
 const unique=list=>[...new Set(list)];
 const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 function sourceShape(s){
- if(!exactKeys(s,CALL_EVIDENCE_SOURCE_FIELDS)||!['byte-match','scope'].includes(s.kind)||!str(s.firm,L.text,1)||!str(s.title,L.text,1)||!strOrNull(s.dateLabel)||!https(s.url)||!sha(s.documentSha256)||!strOrNull(s.reviewedCommit)||!strOrNull(s.reviewedVersion)||!strOrNull(s.runtimeHash))return false;
+ if(!keysWithWeak(s,CALL_EVIDENCE_SOURCE_FIELDS)||(Object.hasOwn(s,'weak')&&s.kind!=='scope')||!['byte-match','scope'].includes(s.kind)||!str(s.firm,L.text,1)||!str(s.title,L.text,1)||!strOrNull(s.dateLabel)||!https(s.url)||!sha(s.documentSha256)||!strOrNull(s.reviewedCommit)||!strOrNull(s.reviewedVersion)||!strOrNull(s.runtimeHash))return false;
  if(s.kind==='byte-match')return ['file','basis','page','quote','quoteSha256','locator'].every(k=>s[k]===null);
  return str(s.file,L.text,1)&&strOrNull(s.basis)&&(s.page===null||int(s.page))&&strOrNull(s.quote,L.quote)&&(s.quoteSha256===null||sha(s.quoteSha256))&&strOrNull(s.locator);
 }
 function callShape(c){
- if(!exactKeys(c,CALL_EVIDENCE_CALL_FIELDS)||!int(c.index)||!int(c.depth)||!str(c.callType,L.text,1)||!addr(c.address)||!addr(c.context)||!str(c.contractName)||!str(c.functionLabel)||!str(c.functionShort)||typeof c.selector!=='string'||!/^0x([0-9a-f]{8})?$/.test(c.selector)||typeof c.success!=='boolean'||!strOrNull(c.protocolName)||!strOrNull(c.sourcePath)||!CALL_EVIDENCE_STATUSES.includes(c.status)||!str(c.note,L.note)||!int(c.sourcesOmitted))return false;
+ if(!keysWithWeak(c,CALL_EVIDENCE_CALL_FIELDS)||(Object.hasOwn(c,'weak')&&(c.status!=='in-scope'||!c.sources.every(s=>Object.hasOwn(s,'weak'))))||!int(c.index)||!int(c.depth)||!str(c.callType,L.text,1)||!addr(c.address)||!addr(c.context)||!str(c.contractName)||!str(c.functionLabel)||!str(c.functionShort)||typeof c.selector!=='string'||!/^0x([0-9a-f]{8})?$/.test(c.selector)||typeof c.success!=='boolean'||!strOrNull(c.protocolName)||!strOrNull(c.sourcePath)||!CALL_EVIDENCE_STATUSES.includes(c.status)||!str(c.note,L.note)||!int(c.sourcesOmitted))return false;
  if(!Array.isArray(c.sources)||c.sources.length>L.sourcesPerCall||!c.sources.every(sourceShape)||!Array.isArray(c.firms)||c.firms.length>64||!c.firms.every(f=>str(f,L.text,1))||unique(c.firms).length!==c.firms.length)return false;
  if(c.status==='byte-match'&&(!c.sources.length||c.sources[0].kind!=='byte-match'))return false;
  if(c.status==='in-scope'&&(!c.sources.length||c.sources.some(s=>s.kind!=='scope')))return false;
@@ -73,13 +78,21 @@ export function callEvidenceSummary(model){
  return {available:true,counts:{...model.counts},reviewers:[...model.reviewers],excludedCount:Array.isArray(model.excluded)?model.excluded.length:model.excludedCount??0,traceComplete:model.traceComplete};
 }
 const quote=q=>q.length<=180?q:q.slice(0,180)+'…';
+// How each source ties the file to the report (SourceBasis in src/call-evidence.ts), in the website's terms
+// (frontend copy/evidencePanel.ts BASIS_LABEL). An unknown signed value is shown as written.
+export const BASIS_TEXT={'scope-list':'file named in the report\'s scope list','scope-quote':'file name in the report\'s cited scope text',finding:'named in a finding','finding-change-review':'named in a finding of a change review','contract-named':'contract named in the report, not its file','library-same-version':'library file named in its publisher\'s audit of the same version','scope-imports':'imported by a contract the report scopes with all its imports','renamed-file':'file named in the report under its earlier name'};
+const basisText=b=>b===null?'not recorded':Object.hasOwn(BASIS_TEXT,b)?BASIS_TEXT[b]:b;
 // One row per call in execution order; the title indent is the call depth (waterfall). tone is never 'success'.
 export function callEvidenceRows(model){
  if(!model?.available||!Array.isArray(model.calls))return [];
  return model.calls.map(c=>{
-  const lines=[STATUS_LABELS[c.status]+' · '+(c.firms.join(', ')||'No firm'),'Depth '+c.depth+' · '+c.callType+(c.success?'':' · reverted'),'Code '+c.address+(c.context!==c.address?' · storage '+c.context:''),c.note];
+  const lines=[STATUS_LABELS[c.status]+(c.weak?' · '+WEAK_LABELS[c.weak]:'')+' · '+(c.firms.join(', ')||'No firm'),'Depth '+c.depth+' · '+c.callType+(c.success?'':' · reverted'),'Code '+c.address+(c.context!==c.address?' · storage '+c.context:''),c.note];
   for(const s of c.sources){
    lines.push(s.firm+', '+s.title+(s.dateLabel?', '+s.dateLabel:''),'Report: '+s.url,'Document SHA-256: '+s.documentSha256);
+   // Per source, so a firm reads as naming this call's file under this basis and version, not as reviewing the transaction.
+   if(s.kind==='scope')lines.push('Basis: '+basisText(s.basis)+(s.weak?' · '+WEAK_LABELS[s.weak]:''));
+   // The report's version note; else the signed reviewed commit; "not recorded" only when neither is recorded.
+   lines.push('Reviewed: '+(s.reviewedVersion??(s.reviewedCommit?'commit '+s.reviewedCommit.slice(0,12):'not recorded')));
    if(s.kind==='scope'){lines.push('File: '+s.file+(s.page?' · page '+s.page:''));if(s.quote)lines.push('Quote: “'+quote(s.quote)+'”');}
    else lines.push('Commit '+(s.reviewedCommit??'not established')+' · runtime '+(s.runtimeHash??'not established'));
   }

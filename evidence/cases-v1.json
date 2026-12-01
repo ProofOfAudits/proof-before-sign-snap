@@ -1,0 +1,294 @@
+{
+  "schema": "poa-evidence-cases-v1",
+  "version": "1.0.0",
+  "snapVersion": "0.12.0",
+  "outcomes": {
+    "MATCH_SHOWN": "The panel shows review evidence that matches the live code for at least one component.",
+    "CALL_EVIDENCE_SHOWN": "The panel shows the per-call audit breakdown (calls checked, byte-for-byte match, in audit scope, no audit found, not checked) and leaves the verdict unchanged.",
+    "AUTHENTICATED_NO_MATCH": "The response is authenticated and bound to this transaction, and the panel shows that no review evidence matches (NOT VERIFIED or UNKNOWN).",
+    "CHANGED_SHOWN": "The panel shows that the live code differs from the reviewed build.",
+    "INCOMPLETE": "The panel shows that the execution path could not be established completely.",
+    "REJECTED": "The Snap refuses the response: 'POA proof could not be authenticated' and no audit verdict.",
+    "NOT_CHECKED": "The Snap shows no verdict at all (no request, or the service was unavailable)."
+  },
+  "matchMarkers": [
+    "live code matches the audited build",
+    "FULLY REVIEW-COVERED",
+    "PARTIALLY REVIEW-COVERED"
+  ],
+  "cases": [
+    {
+      "id": "A01-released-match",
+      "label": "POSITIVE",
+      "category": "released-match",
+      "title": "Released audit evidence for the exact live implementation is shown as a match",
+      "input": { "harness": "synthetic-signed", "evidence": "released-match", "attack": "none" },
+      "expected": {
+        "outcome": "MATCH_SHOWN",
+        "analyzeRequests": 1,
+        "mustShow": ["PARTIALLY REVIEW-COVERED", "Released audit by Synthetic Firm · live code matches the audited build"],
+        "rows": { "Implementation matches audited build": "matches", "Upgraded since audit": "no" }
+      }
+    },
+    {
+      "id": "A02-fully-covered",
+      "label": "POSITIVE",
+      "category": "released-match",
+      "title": "Review evidence for every component is shown as fully covered, and the overall check still says it is not VERIFIED",
+      "input": { "harness": "synthetic-signed", "evidence": "fully-covered", "attack": "none" },
+      "expected": {
+        "outcome": "MATCH_SHOWN",
+        "analyzeRequests": 1,
+        "mustShow": ["FULLY REVIEW-COVERED", "Every assessed component matches its approved review scope.", "Overall check is not VERIFIED (live analysis)"]
+      }
+    },
+    {
+      "id": "C01-changed-since-audit",
+      "label": "NEGATIVE",
+      "category": "changed-code",
+      "title": "A component whose implementation changed after the audit is shown as CHANGED, never as matched",
+      "input": { "harness": "synthetic-signed", "evidence": "changed-since-audit", "attack": "none" },
+      "expected": {
+        "outcome": "CHANGED_SHOWN",
+        "analyzeRequests": 1,
+        "mustShow": ["CHANGED since the audited build", "live code does not match the audited build"],
+        "rows": { "Implementation matches audited build": "not matched" }
+      }
+    },
+    {
+      "id": "M01-no-review",
+      "label": "NEGATIVE",
+      "category": "missing-evidence",
+      "title": "A transaction with no released review evidence is shown as unknown with no audit",
+      "input": { "harness": "synthetic-signed", "evidence": "no-review", "attack": "none" },
+      "expected": {
+        "outcome": "AUTHENTICATED_NO_MATCH",
+        "analyzeRequests": 1,
+        "mustShow": ["UNKNOWN", "Review coverage is not established for the assessed components.", "No released audit"]
+      }
+    },
+    {
+      "id": "M02-unproven-verified-claim",
+      "label": "NEGATIVE",
+      "category": "missing-evidence",
+      "title": "A correctly signed VERIFIED claim whose closure gates are not proven is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "unproven-verified-claim", "attack": "none" },
+      "expected": {
+        "outcome": "REJECTED",
+        "analyzeRequests": 1,
+        "mustShow": ["POA proof could not be authenticated. Code: strongest_result_gate_failed"]
+      }
+    },
+    {
+      "id": "M03-demo-snapshot",
+      "label": "NEGATIVE",
+      "category": "missing-evidence",
+      "title": "Demo review evidence is refused on Ethereum mainnet",
+      "input": { "harness": "synthetic-signed", "evidence": "demo-snapshot", "attack": "none" },
+      "expected": {
+        "outcome": "REJECTED",
+        "analyzeRequests": 1,
+        "mustShow": ["POA proof could not be authenticated. Code: missing_verified_provenance"]
+      }
+    },
+    {
+      "id": "U01-truncated-trace",
+      "label": "NEGATIVE",
+      "category": "unsupported",
+      "title": "A trace cut at the frame limit is shown as incomplete",
+      "input": { "harness": "synthetic-signed", "evidence": "truncated-trace", "attack": "none" },
+      "expected": {
+        "outcome": "INCOMPLETE",
+        "analyzeRequests": 1,
+        "mustShow": ["INCOMPLETE", "The complete execution path was not established."]
+      }
+    },
+    {
+      "id": "U02-no-contract-code",
+      "label": "NEGATIVE",
+      "category": "unsupported",
+      "title": "A plain transfer to a wallet address has no audit to check",
+      "input": { "harness": "synthetic-signed", "evidence": "no-contract-code", "attack": "none" },
+      "expected": {
+        "outcome": "AUTHENTICATED_NO_MATCH",
+        "analyzeRequests": 1,
+        "mustShow": ["Plain transfer to a wallet (EOA)", "NOT VERIFIED"]
+      }
+    },
+    {
+      "id": "U03-other-chain",
+      "label": "NEGATIVE",
+      "category": "unsupported",
+      "title": "A transaction on a chain other than Ethereum mainnet is not sent for analysis",
+      "input": { "harness": "synthetic-signed", "evidence": "recorded", "attack": "none", "chainId": "eip155:137" },
+      "expected": {
+        "outcome": "NOT_CHECKED",
+        "analyzeRequests": 0,
+        "mustShow": ["Chain not yet covered", "No PoA request was made."]
+      }
+    },
+    {
+      "id": "T01-flip-signature-bit",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "A response whose signature has one flipped bit is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "released-match", "attack": "flip-signature-bit" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "T02-edit-signed-content",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "A response whose signed content was edited to mark every component reviewed is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "no-review", "attack": "edit-signed-content" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "T03-untrusted-key",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "A response signed by a key that is not in the Snap's trust is refused, even with the trusted key id",
+      "input": { "harness": "synthetic-signed", "evidence": "released-match", "attack": "untrusted-key" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "T04-unsigned-body",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "An unsigned response that claims VERIFIED is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "fully-covered", "attack": "unsigned-body" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "B01-wrong-nonce",
+      "label": "NEGATIVE",
+      "category": "binding",
+      "title": "A response signed for another request nonce (a replay) is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "released-match", "attack": "wrong-nonce" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "B02-other-transaction",
+      "label": "NEGATIVE",
+      "category": "binding",
+      "title": "A response signed for different calldata than the transaction being signed is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "released-match", "attack": "other-transaction" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "B03-expired",
+      "label": "NEGATIVE",
+      "category": "binding",
+      "title": "A response whose signed validity window has passed is refused",
+      "input": { "harness": "synthetic-signed", "evidence": "released-match", "attack": "expired" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "V01-http-503",
+      "label": "NEGATIVE",
+      "category": "availability",
+      "title": "When the service is unavailable the Snap shows no verdict",
+      "input": { "harness": "synthetic-signed", "evidence": "recorded", "attack": "http-503" },
+      "expected": { "outcome": "NOT_CHECKED", "mustShow": ["PoA unavailable — could not check", "No verdict is shown."] }
+    },
+    {
+      "id": "E01-call-evidence",
+      "label": "POSITIVE",
+      "category": "per-call-evidence",
+      "title": "Signed per-call audit evidence is shown call by call and does not change the verdict",
+      "input": { "harness": "synthetic-signed", "evidence": "call-evidence", "attack": "none" },
+      "expected": {
+        "outcome": "CALL_EVIDENCE_SHOWN",
+        "analyzeRequests": 1,
+        "mustShow": ["Audit evidence by call", "Neither status is a Proof of Audits release (0 of 2 independent human reviewers)", "? NOT VERIFIED"],
+        "rows": { "Calls checked": "14", "Byte-for-byte match": "1", "In audit scope": "5", "No audit found": "4", "Not checked": "4" }
+      }
+    },
+    {
+      "id": "E02-call-evidence-all-byte-match",
+      "label": "NEGATIVE",
+      "category": "per-call-evidence",
+      "title": "Per-call byte-for-byte matches for every call still cannot turn the verdict into a verified match",
+      "input": { "harness": "synthetic-signed", "evidence": "call-evidence-all-byte-match", "attack": "none" },
+      "expected": {
+        "outcome": "CALL_EVIDENCE_SHOWN",
+        "analyzeRequests": 1,
+        "mustShow": ["? NOT VERIFIED"],
+        "rows": { "Calls checked": "14", "Byte-for-byte match": "14", "In audit scope": "0" }
+      }
+    },
+    {
+      "id": "E03-edit-signed-call-evidence",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "Per-call evidence edited after signing is refused and no breakdown is shown",
+      "input": { "harness": "synthetic-signed", "evidence": "call-evidence", "attack": "edit-signed-call-evidence" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"], "mustNotShow": ["\"label\":\"Calls checked\""] }
+    },
+    {
+      "id": "E04-call-evidence-missing",
+      "label": "NEGATIVE",
+      "category": "per-call-evidence",
+      "title": "A production response without per-call evidence tells the user to treat every call as Not checked",
+      "input": { "harness": "production-replay", "recording": "aave-v3-supply-usdc", "evidence": "recorded", "attack": "none" },
+      "expected": {
+        "outcome": "AUTHENTICATED_NO_MATCH",
+        "analyzeRequests": 1,
+        "mustShow": ["Audit evidence by call is unavailable for this response. Treat every call as Not checked."],
+        "mustNotShow": ["\"label\":\"Calls checked\""]
+      }
+    },
+    {
+      "id": "P01-production-authentic",
+      "label": "POSITIVE",
+      "category": "authentic-production",
+      "title": "Every recorded production response authenticates against the production trust and shows its call count with no verified match",
+      "input": { "harness": "production-replay", "recording": "ALL", "evidence": "recorded", "attack": "none" },
+      "expected": {
+        "outcome": "AUTHENTICATED_NO_MATCH",
+        "analyzeRequests": 1,
+        "mustShow": ["The server signature and this transaction match", "? NOT VERIFIED"]
+      }
+    },
+    {
+      "id": "P02-production-edited-content",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "Every recorded production response is refused after one edit to its signed content",
+      "input": { "harness": "production-replay", "recording": "ALL", "evidence": "recorded", "attack": "edit-signed-content" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "P03-production-wrong-nonce",
+      "label": "NEGATIVE",
+      "category": "binding",
+      "title": "Every recorded production response is refused when replayed for a request with another nonce",
+      "input": { "harness": "production-replay", "recording": "ALL", "evidence": "recorded", "attack": "wrong-nonce" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "P04-production-other-transaction",
+      "label": "NEGATIVE",
+      "category": "binding",
+      "title": "Every recorded production response is refused for a transaction with different calldata",
+      "input": { "harness": "production-replay", "recording": "ALL", "evidence": "recorded", "attack": "other-transaction" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "P05-production-development-trust",
+      "label": "NEGATIVE",
+      "category": "tampered",
+      "title": "A Snap that trusts only the public development key refuses every production response",
+      "input": { "harness": "production-replay", "recording": "ALL", "evidence": "recorded", "attack": "development-trust-only" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    },
+    {
+      "id": "P06-production-expired",
+      "label": "NEGATIVE",
+      "category": "binding",
+      "title": "Every recorded production response is refused after its signed expiry",
+      "input": { "harness": "production-replay", "recording": "ALL", "evidence": "recorded", "attack": "expired" },
+      "expected": { "outcome": "REJECTED", "analyzeRequests": 1, "mustShow": ["POA proof could not be authenticated"] }
+    }
+  ]
+}

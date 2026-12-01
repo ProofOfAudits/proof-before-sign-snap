@@ -1,0 +1,592 @@
+{
+  "schema": "poa-frozen-mainnet-set-v1",
+  "version": "1.0.0",
+  "description": "Twelve unsigned Ethereum mainnet transactions analyzed by the production Proof of Audits service, recorded with the signed response. Frozen: the files must not change. Replay is offline at each response's own issue time and nonce.",
+  "trustFile": "products/proofofaudits/proof-before-sign/snap/trust/production-ethereum-v2v3.json",
+  "totals": {
+    "recordings": 12,
+    "callFrames": 97,
+    "completeTraces": 10
+  },
+  "recordings": [
+    {
+      "id": "aave-v3-supply-usdc",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/aave-v3-supply-usdc.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/aave-v3-supply-usdc.json",
+      "sha256": "239b98221177aec0ddcec50af036a51bedebba88accdb118e455696a1b19584f",
+      "bytes": 656137,
+      "recordedAt": "2026-11-13T08:25:31.315Z",
+      "label": "Aave V3 · supply 100 USDC",
+      "request": {
+        "chainId": "1",
+        "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+        "selector": "0x617ba037",
+        "value": "0",
+        "nonce": "1d9cc587-f447-4b4e-9e07-a62f00304909"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:25:37.662Z",
+        "expiresAt": "2026-11-13T08:26:37.662Z",
+        "block": {
+          "number": 26404833,
+          "hash": "0x0c8cef0c944f035584120dc490da5d4927159f2f64b0b4c64741f46de80e548f"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 14,
+        "traceComplete": true,
+        "maxDepth": 6,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL",
+          "STATICCALL"
+        ],
+        "proxyAdapters": [
+          "ERC1967",
+          "KNOWN_CUSTOM"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "14",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "aave-v4-supply",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/aave-v4-supply.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/aave-v4-supply.json",
+      "sha256": "749c7a7c15978e60fb8c9af96fec52eecc1e821e864c7997654a9fd5ee9bf8dd",
+      "bytes": 264990,
+      "recordedAt": "2026-11-13T04:51:33.616Z",
+      "label": null,
+      "request": {
+        "chainId": "1",
+        "to": "0x94e7a5dcbe816e498b89ab752661904e2f56c485",
+        "selector": "0x852a56a5",
+        "value": "0",
+        "nonce": "f4a54b31-bcbc-45a4-9693-0d32e8e9e4ad"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T04:51:36.462Z",
+        "expiresAt": "2026-11-13T04:52:36.462Z",
+        "block": {
+          "number": 26403765,
+          "hash": "0x806205eaad8112ddb04c20935f22a3377cface2e7b74765ae7516f473e0de67d"
+        },
+        "overallResult": "UNKNOWN",
+        "callFrames": 3,
+        "traceComplete": false,
+        "maxDepth": 2,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL"
+        ],
+        "proxyAdapters": [
+          "ERC1967"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "3",
+        "executionAnalysis": "INCOMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "compound-v3-supply-usdc",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/compound-v3-supply-usdc.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/compound-v3-supply-usdc.json",
+      "sha256": "12ab1f32b915ae7f6fa61bee9f1415f5e0c099ccab41dd40825f0418ad63a59d",
+      "bytes": 345954,
+      "recordedAt": "2026-11-13T08:25:41.302Z",
+      "label": "Compound III · supply 100 USDC to the USDC Comet",
+      "request": {
+        "chainId": "1",
+        "to": "0xc3d688b66703497daa19211eedff47f25384cdc3",
+        "selector": "0xf2b9fdb8",
+        "value": "0",
+        "nonce": "22ba4ee4-4020-4d46-a6d4-efdb61e1ab26"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:25:44.318Z",
+        "expiresAt": "2026-11-13T08:26:44.318Z",
+        "block": {
+          "number": 26404834,
+          "hash": "0xa983836aa284eea5312e3a2d709ef286026786bdc573a52ecc084ba18f4507f0"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 8,
+        "traceComplete": true,
+        "maxDepth": 3,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL",
+          "STATICCALL"
+        ],
+        "proxyAdapters": [
+          "ERC1967",
+          "KNOWN_CUSTOM"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "8",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "eigenlayer-deposit-steth",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/eigenlayer-deposit-steth.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/eigenlayer-deposit-steth.json",
+      "sha256": "bddc80376379a536cb243a8eb31ac94e9dd61a661deb2c4326717a9f8e6dbb43",
+      "bytes": 887598,
+      "recordedAt": "2026-11-13T08:31:37.622Z",
+      "label": "EigenLayer · restake 1 stETH (StrategyManager)",
+      "request": {
+        "chainId": "1",
+        "to": "0x858646372cc42e1a627fce94aa7a7033e7cf075a",
+        "selector": "0xe7a050aa",
+        "value": "0",
+        "nonce": "eb1872e8-e53b-44d8-b8dc-6d8855f9b5b8"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:31:43.009Z",
+        "expiresAt": "2026-11-13T08:32:43.009Z",
+        "block": {
+          "number": 26404864,
+          "hash": "0x6a900ed49c9d84eddd1b6732cb12d949c152fd18cf19e7a5bfa8c000639b6821"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 23,
+        "traceComplete": true,
+        "maxDepth": 6,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL",
+          "STATICCALL"
+        ],
+        "proxyAdapters": [
+          "ERC1967",
+          "UNKNOWN"
+        ],
+        "unresolvedRouting": 3,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "23",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "euler-evc-deposit-usdc",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/euler-evc-deposit-usdc.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/euler-evc-deposit-usdc.json",
+      "sha256": "f3383b6911c28cd2dda3dbc7b4269eafc016fc9ae1b42689236aecf9b59fb56d",
+      "bytes": 660595,
+      "recordedAt": "2026-11-13T08:25:51.618Z",
+      "label": "Euler V2 · deposit 50 USDC into eUSDC-2 through the EVC",
+      "request": {
+        "chainId": "1",
+        "to": "0x0c9a3dd6b8f28529d72d7f9ce918d493519ee383",
+        "selector": "0x1f8b5215",
+        "value": "0",
+        "nonce": "021f0587-7df3-4e6d-b318-b32035068f0a"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:25:56.678Z",
+        "expiresAt": "2026-11-13T08:26:56.678Z",
+        "block": {
+          "number": 26404835,
+          "hash": "0x7cb1a5d521a9cf127e7e4b73f63bc5f64fce16f450557d0e2616fe9e336f6a4e"
+        },
+        "overallResult": "UNKNOWN",
+        "callFrames": 15,
+        "traceComplete": false,
+        "maxDepth": 5,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL",
+          "STATICCALL"
+        ],
+        "proxyAdapters": [
+          "BEACON",
+          "KNOWN_CUSTOM"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "15",
+        "executionAnalysis": "INCOMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "lido-submit",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/lido-submit.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/lido-submit.json",
+      "sha256": "427d8fa0c587fbd78e339805c7b5720dc3c18c40df233625a8b66d29639f0f5e",
+      "bytes": 202627,
+      "recordedAt": "2026-11-13T04:51:38.679Z",
+      "label": null,
+      "request": {
+        "chainId": "1",
+        "to": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+        "selector": "0xa1903eab",
+        "value": "100000000000000000",
+        "nonce": "8011a81a-2699-4f48-917b-d00208298b81"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T04:51:40.526Z",
+        "expiresAt": "2026-11-13T04:52:40.526Z",
+        "block": {
+          "number": 26403766,
+          "hash": "0xf39d1288e243681b61ee604000a16e9fe2f0a8c6c1bfb3b6153245fb0c19271f"
+        },
+        "overallResult": "UNKNOWN",
+        "callFrames": 4,
+        "traceComplete": true,
+        "maxDepth": 2,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL"
+        ],
+        "proxyAdapters": [
+          "UNKNOWN"
+        ],
+        "unresolvedRouting": 2,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "4",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "morpho-blue-supply-usdc",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/morpho-blue-supply-usdc.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/morpho-blue-supply-usdc.json",
+      "sha256": "94a928ca51a33a0bbf411a0b25ed2a5bb59d1b2c304f946f333758199e545854",
+      "bytes": 350298,
+      "recordedAt": "2026-11-13T08:25:44.629Z",
+      "label": "Morpho Blue · supply 50 USDC to the wstETH/USDC market",
+      "request": {
+        "chainId": "1",
+        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "selector": "0xa99aad89",
+        "value": "0",
+        "nonce": "16ce337a-11a9-4f7c-9496-89016bd0b315"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:25:47.855Z",
+        "expiresAt": "2026-11-13T08:26:47.855Z",
+        "block": {
+          "number": 26404834,
+          "hash": "0xa983836aa284eea5312e3a2d709ef286026786bdc573a52ecc084ba18f4507f0"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 4,
+        "traceComplete": true,
+        "maxDepth": 2,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL"
+        ],
+        "proxyAdapters": [
+          "KNOWN_CUSTOM"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "4",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "morpho-set-authorization",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/morpho-set-authorization.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/morpho-set-authorization.json",
+      "sha256": "a7a74e8c2099e022341d3b6620792124041f907350d47cf92fd71cedc1cc3d99",
+      "bytes": 152425,
+      "recordedAt": "2026-11-13T04:51:36.685Z",
+      "label": null,
+      "request": {
+        "chainId": "1",
+        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "selector": "0xeecea000",
+        "value": "0",
+        "nonce": "f60fe95b-8210-46fe-9f49-b028dd7e6197"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T04:51:38.503Z",
+        "expiresAt": "2026-11-13T04:52:38.503Z",
+        "block": {
+          "number": 26403765,
+          "hash": "0x806205eaad8112ddb04c20935f22a3377cface2e7b74765ae7516f473e0de67d"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 1,
+        "traceComplete": true,
+        "maxDepth": 0,
+        "callTypes": [
+          "CALL"
+        ],
+        "proxyAdapters": [],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "1",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "safe-exec-self",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/safe-exec-self.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/safe-exec-self.json",
+      "sha256": "1184cf46d8c87bc2f05571cd9db2f4211b1f4a5330ea38e33c7772f892a34631",
+      "bytes": 183890,
+      "recordedAt": "2026-11-13T08:25:56.998Z",
+      "label": "Safe · execute a 0 ETH transaction to the Safe itself",
+      "request": {
+        "chainId": "1",
+        "to": "0x2b9e1e7ffb4abfe1236da14021b3c5c471413c87",
+        "selector": "0x6a761202",
+        "value": "0",
+        "nonce": "118e530a-44c4-4646-a91e-4b68059f9ccd"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:25:58.721Z",
+        "expiresAt": "2026-11-13T08:26:58.721Z",
+        "block": {
+          "number": 26404835,
+          "hash": "0x7cb1a5d521a9cf127e7e4b73f63bc5f64fce16f450557d0e2616fe9e336f6a4e"
+        },
+        "overallResult": "UNKNOWN",
+        "callFrames": 4,
+        "traceComplete": true,
+        "maxDepth": 3,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL"
+        ],
+        "proxyAdapters": [
+          "UNKNOWN"
+        ],
+        "unresolvedRouting": 2,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "4",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "sky-susds-deposit",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/sky-susds-deposit.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/sky-susds-deposit.json",
+      "sha256": "a7eeb83f2e8e2db225a1d81f470e1d7b035c623814966a03a362ea3736f7ab8a",
+      "bytes": 423174,
+      "recordedAt": "2026-11-13T08:25:48.109Z",
+      "label": "Sky · deposit 100 USDS into sUSDS",
+      "request": {
+        "chainId": "1",
+        "to": "0xa3931d71877c0e7a3148cb7eb4463524fec27fbd",
+        "selector": "0x6e553f65",
+        "value": "0",
+        "nonce": "5433a117-6277-4046-8bb5-7d050f44024e"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:25:51.347Z",
+        "expiresAt": "2026-11-13T08:26:51.347Z",
+        "block": {
+          "number": 26404834,
+          "hash": "0xa983836aa284eea5312e3a2d709ef286026786bdc573a52ecc084ba18f4507f0"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 9,
+        "traceComplete": true,
+        "maxDepth": 4,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL"
+        ],
+        "proxyAdapters": [
+          "ERC1967"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "9",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "uniswap-v2-approve",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/uniswap-v2-approve.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/uniswap-v2-approve.json",
+      "sha256": "acca3f90e35992c64021411888e16f62fcad2e20d9a057748e3dc298d20f645f",
+      "bytes": 72108,
+      "recordedAt": "2026-11-13T04:51:31.486Z",
+      "label": null,
+      "request": {
+        "chainId": "1",
+        "to": "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc",
+        "selector": "0x095ea7b3",
+        "value": "0",
+        "nonce": "c8ea3e60-dbb0-4ea3-88b6-8c69d8d330ec"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T04:51:33.293Z",
+        "expiresAt": "2026-11-13T04:52:33.293Z",
+        "block": {
+          "number": 26403765,
+          "hash": "0x806205eaad8112ddb04c20935f22a3377cface2e7b74765ae7516f473e0de67d"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 1,
+        "traceComplete": true,
+        "maxDepth": 0,
+        "callTypes": [
+          "CALL"
+        ],
+        "proxyAdapters": [],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "1",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    },
+    {
+      "id": "uniswap-v4-swap-eth-usdc",
+      "file": "products/proofofaudits/frontend/public/evidence/demos/analyses/uniswap-v4-swap-eth-usdc.json",
+      "publicUrl": "https://proofofaudits.com/evidence/demos/analyses/uniswap-v4-swap-eth-usdc.json",
+      "sha256": "b898ec27ccc9e8a90b0f9f35ab6e67d7f7ff405431e7b595d73ed2d1274c99b3",
+      "bytes": 585911,
+      "recordedAt": "2026-11-13T08:25:58.866Z",
+      "label": "Uniswap V4 · swap 0.1 ETH for USDC (Universal Router)",
+      "request": {
+        "chainId": "1",
+        "to": "0x66a9893cc07d91d95644aedd05d03f95e1dba8af",
+        "selector": "0x3593564c",
+        "value": "100000000000000000",
+        "nonce": "04ccefc9-62d0-446a-ad05-45c53f77cc69"
+      },
+      "signed": {
+        "keyIds": [
+          "poa-google-runtime-v1"
+        ],
+        "policyVersion": "poa_policy_v3",
+        "issuedAt": "2026-11-13T08:26:01.622Z",
+        "expiresAt": "2026-11-13T08:27:01.622Z",
+        "block": {
+          "number": 26404835,
+          "hash": "0x7cb1a5d521a9cf127e7e4b73f63bc5f64fce16f450557d0e2616fe9e336f6a4e"
+        },
+        "overallResult": "LIVE_ANALYSIS",
+        "callFrames": 11,
+        "traceComplete": true,
+        "maxDepth": 5,
+        "callTypes": [
+          "CALL",
+          "DELEGATECALL",
+          "STATICCALL"
+        ],
+        "proxyAdapters": [
+          "KNOWN_CUSTOM"
+        ],
+        "unresolvedRouting": 0,
+        "hasCallEvidence": false
+      },
+      "expectedWallet": {
+        "authenticated": true,
+        "verdict": "NOT VERIFIED",
+        "identifiedCallInstances": "11",
+        "executionAnalysis": "COMPLETE",
+        "callEvidence": "UNAVAILABLE"
+      }
+    }
+  ]
+}

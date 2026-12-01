@@ -1,0 +1,41 @@
+import {test}from 'node:test';import assert from 'node:assert/strict';
+import {compactWalletSummary,componentCounts,componentCountsLabel,evidenceView,control,action}from '../../web/evidence-view.mjs';
+const addr=n=>'0x'+String(n).repeat(40);
+// Identified runtime code (codeHash): the shared classifier treats a component without one as UNRESOLVED.
+const component=(n,name)=>({address:addr(n),context:addr(n),selector:'0x12345678',signature:'withdraw(uint256)',state:'UNKNOWN',name,sourceStatus:'LOCAL_SOURCE',codeHash:'0x'+'a'.repeat(64)});
+// Review coverage needs the approved snapshot and a current code match, not a VERIFIED label alone.
+const reviewed={state:'VERIFIED',snapshot:{auditor:'Synthetic fixture reviewer',demo:true},currentMatch:'MATCH'};
+const proof={chainId:'31337',target:addr(1),state:'PARTIAL',components:[component(1,'VaultImplementationV1'),component(2,'StrategyV1'),component(3,'OracleMock')],covered:0,total:3,traceComplete:true,reasons:[],decoded:{name:'withdraw',signature:'withdraw(uint256)',confidence:'STORED_ABI'},traceFrames:[{depth:0,address:addr(1),context:addr(1),input:'0x12345678'},{depth:1,address:addr(2),context:addr(2),input:'0x12345678'},{depth:2,address:addr(3),context:addr(3),input:'0x12345678'},{depth:1,address:addr(2),context:addr(2),input:'0x12345678'}]};
+test('path preserves parentage and repeated calls rather than inventing a linear dependency',()=>{
+ const view=evidenceView(proof);assert.deepEqual(view.path.map(n=>n.parent),[null,0,1,0]);assert.deepEqual(view.path.map(n=>n.name),['Vault','Strategy','Oracle','Strategy']);
+});
+test('an incomplete trace never becomes a confirmed sequence',()=>{const v=evidenceView({...proof,traceComplete:false,traceFrames:[]});assert.equal(v.pathConfirmed,false);assert(v.path.every(n=>n.unplaced));assert(v.summary.includes('complete path not confirmed'));});
+test('withdraw amount and asset are not invented from an ABI integer',()=>{assert.deepEqual(action(proof),{title:'Withdraw',signature:'withdraw(uint256)'});assert(!JSON.stringify(evidenceView(proof)).includes('USDC'));});
+test('unknown controls and an owner getter do not imply immutable code, pause rights or an enforced timelock',()=>{
+ assert.equal(control().known,false);assert.equal(control({capability:'owner',controller:addr(1)}).known,false);
+ const a=control({controller:addr(1),capability:'upgrade',owners:[addr(2),addr(3)],threshold:2,timelockSeconds:172800});assert.match(a.line,/2 of 2 reported signers/);assert.match(a.delay,/48h.*enforcement not confirmed/);
+ assert.doesNotMatch(a.line,/Safe/);assert(!control({controller:addr(1),capability:'upgrade',owners:[addr(2)],threshold:3}).threshold);
+});
+test('keys do not acquire names, interviews or identities from unverified presentation fields',()=>{
+ const p=structuredClone(proof);p.components[0].authority={capability:'upgrade',controller:addr(4),controllerKind:'WALLET',identity:{name:'Alice',verified:true,interview:'example'}};
+ const v=evidenceView(p);assert.equal(v.holders[0].members[0],addr(4));assert(!JSON.stringify(v).includes('Alice'));assert(v.gaps.includes('Controller identities and interviews'));
+});
+
+test('compact wallet verdict names missing scope and preserves incomplete paths',()=>{const partial=structuredClone(proof);partial.covered=2;for(const n of partial.components.slice(0,2)){n.state='VERIFIED';n.snapshot={auditor:'Synthetic fixture reviewer',demo:true};}const view=compactWalletSummary(partial);assert.match(view.verdict,/PARTIAL/);assert.equal(view.coverage,'2 of 3 parts covered');assert.equal(view.explanation,'Oracle review is not confirmed.');assert.equal(compactWalletSummary({...partial,traceComplete:false}).explanation,'Complete transaction path not confirmed.');const outside=structuredClone(partial);outside.components[2].coverageLevel='EXPLICITLY_OUT_OF_SCOPE';assert.equal(compactWalletSummary(outside).explanation,'Oracle is outside confirmed review scope.');const changed=structuredClone(partial);changed.state='CHANGED';assert.match(compactWalletSummary(changed).verdict,/CHANGED/);assert.match(compactWalletSummary(changed).explanation,/different from/);});
+
+test('fully matched observed parts cannot hide remaining partial assurance',()=>{const p=structuredClone(proof);p.covered=3;for(const n of p.components){n.state='VERIFIED';n.snapshot={auditor:'Synthetic fixture reviewer',demo:true};}assert.match(compactWalletSummary(p).verdict,/PARTIAL/);assert.equal(compactWalletSummary(p).coverage,'3 of 3 parts covered');assert.equal(compactWalletSummary(p).explanation,'Some required evidence is not established.');});
+
+test('component counts come only from engine states and coverage scope',()=>{const p=structuredClone(proof);p.components=[component(1,'A'),component(2,'B'),component(3,'C'),component(4,'D'),component(5,'E'),component(6,'F'),component(7,'G')];p.traceFrames=[];
+ Object.assign(p.components[0],reviewed);Object.assign(p.components[1],{state:'CHANGED'});Object.assign(p.components[2],{state:'UNKNOWN'});Object.assign(p.components[3],{state:'PARTIAL'});Object.assign(p.components[4],{state:'VERIFIED',coverageLevel:'EXPLICITLY_OUT_OF_SCOPE'});Object.assign(p.components[5],{state:'LIVE_ANALYSIS'});Object.assign(p.components[6],{state:'CANDIDATE_EVIDENCE'});
+ assert.deepEqual(componentCounts(p),{reviewed:1,changed:1,unknown:4,excluded:1,unresolved:0,total:7});
+ assert.deepEqual(compactWalletSummary(p).counts,componentCounts(p));});
+test('an observed call with no matching component is unresolved; a depth-0 proxy entry is routing',()=>{const p=structuredClone(proof);p.traceFrames=[...p.traceFrames,{depth:1,address:addr(9),context:addr(9),input:'0xabcdef01'},{depth:1,address:addr(9),context:addr(9),input:'0xabcdef0122'}];
+ assert.equal(componentCounts(proof).unresolved,0);assert.equal(componentCounts(p).unresolved,1,'repeated calls to the same unmatched step count once');
+ const routed=structuredClone(p);routed.traceFrames.unshift({depth:0,address:addr(8),context:addr(8),input:'0x12345678'});assert.equal(componentCounts(routed).unresolved,2);routed.resolution={proxy:'ERC1967'};assert.equal(componentCounts(routed).unresolved,1);
+ const untraced=structuredClone(proof);delete untraced.traceFrames;assert.equal(componentCounts(untraced).unresolved,null);});
+test('zero-component proof counts nothing as reviewed and displays Not established, never 0 unknown',()=>{const empty={...proof,state:'UNKNOWN',components:[],traceFrames:undefined,traceComplete:false};assert.deepEqual(componentCounts(empty),{reviewed:0,changed:0,unknown:0,excluded:0,unresolved:null,total:0});assert.deepEqual(componentCounts(undefined),{reviewed:0,changed:0,unknown:0,excluded:0,unresolved:null,total:0});
+ for(const p of [empty,{...empty,traceComplete:true},undefined]){assert.equal(componentCountsLabel(p),'Not established');}assert.equal(compactWalletSummary(empty).countsLabel,'Not established');assert.doesNotMatch(compactWalletSummary(empty).countsLabel,/0 unknown|reviewed/);});
+test('components row shows counts only for a complete trace and marks partial paths as not established',()=>{assert.equal(componentCountsLabel(proof),'0 reviewed · 0 changed · 3 unknown');
+ const p=structuredClone(proof);Object.assign(p.components[0],reviewed);p.components[1].state='CHANGED';p.components[2].coverageLevel='EXPLICITLY_OUT_OF_SCOPE';p.traceFrames.push({depth:1,address:addr(9),context:addr(9),input:'0xabcdef01'});assert.equal(componentCountsLabel(p),'1 reviewed · 1 changed · 0 unknown · 1 excluded · 1 unresolved');
+ assert.equal(componentCountsLabel({...p,traceComplete:false}),'Not established (partial path: 1 reviewed · 1 changed · 0 unknown · 1 excluded · 1 unresolved)');});
+test('compact summary keeps verdict, explanation and coverage unchanged when counts are added',()=>{const s=compactWalletSummary(proof);assert.deepEqual(Object.keys(s),['verdict','explanation','coverage','counts','countsLabel']);assert.equal(s.countsLabel,'0 reviewed · 0 changed · 3 unknown');assert.equal(s.verdict,'◐ PARTIAL · Review evidence is missing');assert.equal(s.explanation,'3 parts have no current confirmed review.');assert.equal(s.coverage,'0 of 3 parts covered');assert.deepEqual(s.counts,{reviewed:0,changed:0,unknown:3,excluded:0,unresolved:0,total:3});});

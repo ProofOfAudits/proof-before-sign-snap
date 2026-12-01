@@ -1,0 +1,6 @@
+[
+  {"schemaVersion":"poa.task8.mock.proof-metadata.v1","reportSha256":"efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef","originalUrl":"https://reports.example.org/report-1.pdf","page":"12","section":"4.2","mock":true},
+  {"schemaVersion":"poa.task8.mock.proof-metadata.v1","reportSha256":"1111111111111111111111111111111111111111111111111111111111111111","originalUrl":"https://reports.example.org@evil.test/report.pdf","mock":true},
+  {"schemaVersion":"poa.task8.mock.proof-metadata.v1","reportSha256":"2222222222222222222222222222222222222222222222222222222222222222","originalUrl":"javascript:alert(1)","mock":true},
+  {"schemaVersion":"poa.task8.mock.proof-metadata.v1","reportSha256":"3333333333333333333333333333333333333333333333333333333333333333","originalUrl":"http://reports.example.org/report.pdf","mock":true}
+]
