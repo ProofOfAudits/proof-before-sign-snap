@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      live_check:
+        description: Also send the 12 frozen-set transactions to the production analyzer (read-only)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  SNAP: products/proofofaudits/proof-before-sign/snap
+  SHARED: products/proofofaudits/proof-before-sign
+
+jobs:
+  tests:
+    name: Snap, evidence cases and agent rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install (lockfiles only)
+        run: |
+          npm ci --prefix "$SHARED" --no-audit --no-fund
+          npm ci --prefix "$SNAP" --no-audit --no-fund
+      - name: Release source files match SOURCE_MANIFEST.json
+        run: node evidence/tools/check-source-manifest.mjs
+      - name: Frozen mainnet set is unchanged
+        run: node evidence/tools/frozen-set.mjs
+      - name: Evidence files match their schemas
+        run: node evidence/tools/check-schemas.mjs
+      - name: Labelled evidence cases (evidence/cases-v1.json)
+        working-directory: ${{ env.SNAP }}
+        run: node --test test/evidence-cases.test.mjs
+      - name: Snap unit and handler tests
+        working-directory: ${{ env.SNAP }}
+        run: |
+          node scripts/build.mjs
+          node --test $(ls test/*.test.mjs | grep -v -e /review-handler.test.mjs -e /evidence-cases.test.mjs)
+          node --test test/review-handler.test.mjs
+      - name: Bundle audit and secret scan
+        working-directory: ${{ env.SNAP }}
+        run: |
+          node scripts/bundle-audit.mjs
+          node scripts/secret-scan.mjs
+      - name: Snap in the MetaMask Snaps simulator (@metamask/snaps-jest)
+        working-directory: ${{ env.SNAP }}
+        run: |
+          POA_SNAP_TEST_HOOKS=1 node scripts/build.mjs
+          npx jest --config jest.config.cjs
+      - name: Transaction preview build in the simulator
+        working-directory: ${{ env.SNAP }}
+        run: |
+          POA_TASK8_PREVIEW=1 POA_PREVIEW_URL=http://localhost:4101 POA_PROOF_LINK_HOSTS=reports.example.org \
+            POA_TASK8_MOCK_PROOF_METADATA_FILE=test/fixtures/task8/mock-proof-metadata.MOCK.json node scripts/build.mjs
+          npx jest --config jest.task8.config.cjs
+      - name: Agent rules adapter
+        working-directory: ${{ env.SHARED }}
+        run: node --test agent-rules/test/*.test.mjs
+
+  reproduce:
+    name: Reproduce the 0.12.0 release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install (lockfile only)
+        run: npm ci --prefix "$SNAP" --no-audit --no-fund
+      - name: Release build equals the committed snap.manifest.json
+        working-directory: ${{ env.SNAP }}
+        run: |
+          POA_API_URL=https://proofofaudits.com POA_PASSPORT_URL=https://proofofaudits.com \
+            POA_RUNTIME_TRUST_FILE=../../../../runtime-trust.json node scripts/build.mjs
+          node scripts/check-manifest.mjs
+          git diff --exit-code -- snap.manifest.json
+          sha256sum dist/bundle.js
+      - name: npm archive SHA-256 equals release-hashes.json
+        working-directory: ${{ env.SNAP }}
+        run: node scripts/reproduce-release.mjs
+
+  live-check:
+    name: Live production check (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.live_check
+    needs: reproduce
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix "$SNAP" --no-audit --no-fund
+      - name: Build the release bundle
+        working-directory: ${{ env.SNAP }}
+        run: |
+          POA_API_URL=https://proofofaudits.com POA_PASSPORT_URL=https://proofofaudits.com \
+            POA_RUNTIME_TRUST_FILE=../../../../runtime-trust.json node scripts/build.mjs
+      - name: Send the frozen-set transactions (unsigned, read-only)
+        run: node evidence/tools/live-check.mjs | tee live-check.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-check
+          path: live-check.json
