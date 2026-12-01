@@ -1,0 +1,31 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {scenario} from './poa-helpers.mjs';
+import {baseTx} from './poa-mock-fixtures.mjs';
+import {textOf} from './poa-load.mjs';
+// Follow-ups L1 (topFunction shows proven/verified identities only) and L2 (simulated-block validity line). MOCK fixtures.
+const fr=(o)=>({kind:'exact_verified_abi_selector_match',canonicalSignature:'deposit(uint256)',selector:'0x12345678',confidenceReasons:[],proofRefs:[],...o});
+const summaryText=s=>textOf(s.poa.summaryScreen(s.display,false));
+test('L1 proven source entry is shown in topFunction',async()=>{const s=await scenario({frames:[{ta:[],functionResolution:fr({kind:'source_entry_proven',canonicalSignature:'withdraw(uint256)'})}]});
+ assert.equal(s.display.frames[0].functionKind,'proven_source_entry');assert.equal(s.poa.topFunction(s.display),'withdraw(uint256) (source entry proven)');
+ assert.match(summaryText(s),/withdraw\(uint256\) \(source entry proven\)/);assert.doesNotMatch(summaryText(s),/Function identity unresolved/);});
+test('L1 verified receive (no calldata) is shown in topFunction',async()=>{const s=await scenario({frames:[{ta:[],selector:undefined,functionResolution:{kind:'verified_receive_or_fallback',confidenceReasons:[],proofRefs:[]}}]},{tx:baseTx({data:'0x',value:'0x1'})});
+ assert.equal(s.display.frames[0].functionKind,'receive_or_fallback');assert.equal(s.poa.topFunction(s.display),'receive / fallback (verified)');assert.match(summaryText(s),/receive \/ fallback \(verified\)/);});
+test('L1 verified fallback (unmatched selector) is shown in topFunction',async()=>{const s=await scenario({frames:[{ta:[],selector:'0xdeadbeef',functionResolution:{kind:'verified_receive_or_fallback',selector:'0xdeadbeef',confidenceReasons:[],proofRefs:[]}}]},{tx:baseTx({data:'0xdeadbeef'})});
+ assert.equal(s.display.frames[0].functionKind,'receive_or_fallback');assert.equal(s.poa.topFunction(s.display),'receive / fallback (verified)');});
+test('L1 identities that are not proven or verified stay unresolved or marked unverified',async()=>{
+ const noSig=await scenario({frames:[{ta:[],functionResolution:fr({kind:'source_entry_proven',canonicalSignature:undefined})}]});
+ assert.equal(noSig.display.frames[0].functionKind,'unknown');assert.equal(noSig.poa.topFunction(noSig.display),'Function identity unresolved');
+ const badArgs=await scenario({frames:[{ta:[],functionResolution:fr({kind:'source_entry_proven',canonicalSignature:'withdraw(uint256)'})}]});
+ const d=badArgs.display,root=d.frames[0];const forged={...d,frames:[{...root,functionKind:'unknown',functionLabel:'Function identity unresolved (arguments invalid)'}]};
+ assert.equal(badArgs.poa.topFunction(forged),'Function identity unresolved');
+ const none=await scenario({frames:[{ta:[],functionResolution:{kind:'none',confidenceReasons:[],proofRefs:[]}}]});
+ assert.equal(none.poa.topFunction(none.display),'Unknown selector 0x12345678');assert.doesNotMatch(summaryText(none),/proven|verified\)/);
+ const cand=await scenario({frames:[{ta:[],functionResolution:fr({kind:'candidate_signature_only',canonicalSignature:'withdraw(uint256)'})}]});
+ assert.equal(cand.poa.topFunction(cand.display),'Candidate (unverified): withdraw(uint256)');assert.doesNotMatch(summaryText(cand),/source entry proven|\[verified ABI\]/);});
+test('L2 validity line shows the simulated block and expiry from the verified response',async()=>{const s=await scenario({});
+ const line=s.poa.validityLine(s.display);assert.equal(line,`As of simulated block 21000000 · preview valid until ${s.body.expiresAtIso}`);
+ const t=summaryText(s);assert.ok(t.includes(line));assert.ok(t.indexOf(line)<t.indexOf(s.poa.countsLine(s.display)),'line sits under the heading, before the counts');});
+test('L2 no simulated block: no validity line and no invented block',async()=>{const s=await scenario({mutate:b=>{delete b.anchor;}});
+ assert.equal(s.display.anchorNumber,undefined);assert.equal(s.poa.validityLine(s.display),null);
+ const t=summaryText(s);assert.doesNotMatch(t,/As of simulated block|valid until/);assert.doesNotMatch(t,/block \d/);assert.match(t,/simulated block unknown/);
+ const ok=await scenario({});assert.equal(ok.poa.validityLine({...ok.display,expiresAtIso:''}),'As of simulated block 21000000');});

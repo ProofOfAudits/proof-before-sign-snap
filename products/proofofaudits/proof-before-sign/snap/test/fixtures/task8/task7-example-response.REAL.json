@@ -1,0 +1,205 @@
+{
+  "schemaVersion": "poa.coverage.evaluate.response.v1",
+  "previewId": "preview-1",
+  "previewInputHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "observedAt": {
+    "chainId": "1",
+    "blockNumber": "100",
+    "blockHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "statePhase": "post_block",
+    "reorgCheck": "stable_at_response"
+  },
+  "evidenceSnapshot": {
+    "revision": "r1",
+    "publicationPointerId": "active",
+    "revocationGeneration": "1",
+    "dependencyEpochs": {
+      "dep:root": "1"
+    },
+    "watchFreshnessState": "fresh",
+    "checkedAtMs": 1799999999990,
+    "validUntilMs": 1800000010000,
+    "canonical": "canonical",
+    "fences": [],
+    "atomic": true,
+    "policyVersion": "poa.coverage.policy.v1"
+  },
+  "summary": "all_observed_frames_covered_at_stated_scope",
+  "frameCounts": {
+    "observed": 1,
+    "firmAttestedFunctions": 1,
+    "firmAttestedContracts": 0,
+    "documentedFunctions": 0,
+    "documentedContracts": 0,
+    "missingOrExcluded": 0,
+    "unknown": 0,
+    "nonSolidity": 0
+  },
+  "results": [
+    {
+      "identity": {
+        "frameIds": [
+          "f0"
+        ],
+        "traceAddresses": [
+          []
+        ],
+        "parentFrameIds": [
+          null
+        ],
+        "callType": "CALL",
+        "logicalRootAddress": "0x1111111111111111111111111111111111111111",
+        "codeAddress": "0x1111111111111111111111111111111111111111",
+        "storageContextAddress": "0x1111111111111111111111111111111111111111",
+        "dispatch": "direct",
+        "selector": "0x12345678",
+        "runtimeHash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "runtimeVariantId": "runtime-v1",
+        "compilationId": "cmp1:v1",
+        "functionId": "fn1:deposit",
+        "functionResolution": "exact_verified_abi_selector_match",
+        "observed": true,
+        "codeProofRefs": [
+          "proof1:code"
+        ],
+        "dependencyKeys": [
+          "dep:root"
+        ],
+        "execution": "returned",
+        "effectsCommitted": "yes",
+        "revertedAncestor": false
+      },
+      "evaluationKey": "0x3a16d3e503af2b39a14831b15316fc0cd6376a3a886006821b66dec46f8e670b",
+      "frameIds": [
+        "f0"
+      ],
+      "traceAddresses": [
+        []
+      ],
+      "parentFrameIds": [
+        null
+      ],
+      "execution": "returned",
+      "effectsCommitted": "yes",
+      "revertedAncestor": false,
+      "functionAttribution": "exact_verified_abi_selector_match",
+      "codeLink": "exact",
+      "verdict": "firm_attested_function",
+      "applicability": "applicable_at_anchor",
+      "reasonCodes": [],
+      "claims": [
+        {
+          "claimId": "claim-1",
+          "auditReportId": "report-1",
+          "firmId": "firm-1",
+          "authority": "firm_verified_eoa",
+          "scopeBasis": "firm_attested_function",
+          "result": "applicable_at_anchor",
+          "reasonCodes": [],
+          "gates": [
+            {
+              "gate": "trace_code_function",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": [
+                "proof1:code"
+              ]
+            },
+            {
+              "gate": "reviewed_original",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": [
+                "proof1:report"
+              ]
+            },
+            {
+              "gate": "exact_reviewed_build",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": [
+                "proof1:source"
+              ]
+            },
+            {
+              "gate": "scope",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": [
+                "proof1:report"
+              ]
+            },
+            {
+              "gate": "issuer",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": [
+                "proof1:signature"
+              ]
+            },
+            {
+              "gate": "dependency_context",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": [
+                "proof1:code"
+              ]
+            },
+            {
+              "gate": "freshness",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": []
+            },
+            {
+              "gate": "finding_recheck",
+              "passed": true,
+              "reasonCodes": [],
+              "evidenceRefs": []
+            }
+          ],
+          "original": {
+            "available": true,
+            "hashVerified": true,
+            "reviewedSourceVerified": true,
+            "reportSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "citation": "page:1",
+            "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reportDate": "2026-11-01"
+          },
+          "reviewed": {
+            "compilationId": "cmp1:v1",
+            "runtimeVariantId": "runtime-v1",
+            "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "reportDate": "2026-11-01"
+          },
+          "provenance": {
+            "scopeProofRefs": [
+              "proof1:report"
+            ],
+            "sourceProofRefs": [
+              "proof1:source"
+            ],
+            "signatureProofRefs": [
+              "proof1:signature"
+            ],
+            "codeProofRefs": [
+              "proof1:code"
+            ]
+          },
+          "findings": [],
+          "exclusions": []
+        }
+      ],
+      "evidenceRefs": [
+        "proof1:report",
+        "proof1:source",
+        "proof1:signature",
+        "proof1:code"
+      ],
+      "strongestApplicableClaimId": "claim-1"
+    }
+  ],
+  "warnings": [],
+  "mayHaveChangedAfterPreview": true
+}

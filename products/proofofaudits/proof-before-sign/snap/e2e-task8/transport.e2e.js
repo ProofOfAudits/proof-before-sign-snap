@@ -1,0 +1,23 @@
+const {installSnap}=require('@metamask/snaps-jest');
+const H=require('./helpers.cjs');
+let snap;
+beforeAll(async()=>{await H.startServer();snap=await installSnap();});
+afterAll(()=>H.stopServer());
+const last=async()=>(await H.requests()).at(-1);
+test('T8-001 normal tx: server receives exact fields and presence; no signing call',async()=>{
+ const tx=H.tx('normal',{value:'0x1'});const r=await snap.onTransaction(tx);const ui=r.getInterface();
+ expect(H.text(ui)).toContain('Review evidence available at stated scope');expect(H.text(ui)).toContain('3 observed EVM frames');
+ const b=(await last()).body;expect(b.tx.from).toBe(tx.from);expect(b.tx.to).toBe(tx.to);expect(b.tx.data).toBe(tx.data);expect(BigInt(b.tx.value)).toBe(1n);expect(b.chainId).toBe('eip155:1');expect(b.schemaVersion).toBe('poa.tx-preview.request.v1');
+ expect(H.buttons(ui).every(n=>/^poa8:/.test(n))).toBe(true);
+});
+test('T8-002 Base chain preview shows Base and decimal 8453',async()=>{const r=await snap.onTransaction({...H.tx('normal'),chainId:'eip155:8453'});expect(H.text(r.getInterface())).toContain('Base (eip155:8453)');expect((await last()).body.chainId).toBe('eip155:8453');});
+test('T8-003 solana chain: cannot-verify panel, zero server requests',async()=>{const before=(await H.requests()).length;const r=await snap.onTransaction({...H.tx('normal'),chainId:'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp'});expect(H.text(r.getInterface())).toContain('Unsupported chain: cannot verify');expect((await H.requests()).length).toBe(before);});
+test('T8-004 big value reaches server as exact hex and hash matches',async()=>{const v='0x'+(2n**200n+7n).toString(16);const r=await snap.onTransaction(H.tx('normal',{value:v}));expect(BigInt((await last()).body.tx.value)).toBe(2n**200n+7n);expect(typeof (await last()).body.tx.value).toBe('string');expect(H.text(r.getInterface())).toContain('Review evidence available at stated scope');});
+test('T8-005 malformed from: input rejected panel, no request',async()=>{const before=(await H.requests()).length;const r=await snap.onTransaction(H.tx('normal',{from:'0x1234'}));expect(H.text(r.getInterface())).toContain('Transaction input rejected');expect((await H.requests()).length).toBe(before);});
+test('T8-008 transactionOrigin supplied: server body has no origin',async()=>{await snap.onTransaction({...H.tx('normal'),origin:'https://dapp.example.invalid'});const b=await last();expect(JSON.stringify(b.body)).not.toContain('dapp.example');expect(b.body.client).toEqual({snapVersion:'0.12.0'});});
+test('T8-010 hang: cannot-verify panel within budget, no prior green reused',async()=>{await snap.onTransaction(H.tx('normal'));const t=Date.now();const r=await snap.onTransaction(H.tx('hang'));const ms=Date.now()-t;
+ const s=H.text(r.getInterface());expect(s).toContain('Simulation unavailable: cannot verify');expect(s).not.toContain('Review evidence available');expect(ms).toBeLessThan(9000);});
+test('T8-011 500: cannot-verify panel, one request, Retry is a button',async()=>{const before=(await H.requests()).length;const r=await snap.onTransaction(H.tx('http500'));const ui=r.getInterface();expect(H.text(ui)).toContain('Simulation unavailable');expect(H.buttons(ui)).toContain('poa8:retry');expect((await H.requests()).length).toBe(before+1);});
+test('T8-012 request reaches backend with no auth header (Origin value recorded)',async()=>{await snap.onTransaction(H.tx('normal'));const h=(await last()).headers;expect(h.authorization).toBeUndefined();expect(h.cookie).toBeUndefined();expect(h['content-type']).toBe('application/json');
+ console.log('T8-012 observed Origin header in snaps-jest: '+JSON.stringify(h.origin??null));});
+test('T8-010 oversize response is a bounded failure',async()=>{const r=await snap.onTransaction(H.tx('big'));expect(H.text(r.getInterface())).toContain('larger than this Snap accepts');});

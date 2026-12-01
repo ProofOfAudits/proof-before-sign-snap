@@ -1,0 +1,24 @@
+const {installSnap}=require('@metamask/snaps-jest');
+const H=require('./helpers.cjs');
+let snap;
+beforeAll(async()=>{await H.startServer();snap=await installSnap();});
+afterAll(()=>H.stopServer());
+const frame=async(name,i=0)=>{const h=await H.open(snap,name);await H.click(h,'poa8:tree');return H.click(h,'poa8:frame:'+i);};
+test('T8-041 T8-056 EOA/native transfer row: No contract code, not an audit gap',async()=>{const h=await H.open(snap,'native');const t=await H.click(h,'poa8:tree');expect(H.text(t)).toContain('[No contract code in this frame]');expect(H.text(h.ui())).toContain('without Solidity code');});
+test('T8-045 reverted reviewed frame shows both facts',async()=>{const f=H.text(await frame('reverted'));expect(f).toContain('Reverted');expect(f).toContain('Firm-attested function scope');});
+test('T8-046 proxy delegatecall detail shows code vs storage',async()=>{const f=await frame('proxy',1);const s=H.text(f);expect(s).toContain('Executed code');expect(s).toContain('Storage context');expect(H.copyables(f)).toEqual(expect.arrayContaining(['0x'+'33'.repeat(20),'0x'+'22'.repeat(20)]));});
+test('T8-047 repeated function: three rows',async()=>{const h=await H.open(snap,'repeated');const t=H.text(await H.click(h,'poa8:tree'));expect(t).toContain('Frames 1-4 of 4');expect(t.match(/transfer\(address,uint256\)/g).length).toBe(3);});
+test('T8-048 candidate selector row says Candidate (unverified)',async()=>{const h=await H.open(snap,'candidate');expect(H.text(await H.click(h,'poa8:tree'))).toContain('Candidate (unverified): withdraw(uint256)');});
+test('T8-049 T8-050 T8-051 source region tiers distinct; static reachable shown as NOT observed',async()=>{const h=await H.open(snap,'sources');await H.click(h,'poa8:tree');const t=H.text(h.ui());expect(t).not.toContain('_recalculate');await H.click(h,'poa8:frame:0');const s=H.text(await H.click(h,'poa8:source:0'));
+ expect(s).toContain('Source region (entry not proven)');expect(s).toContain('Internal entry proven');expect(s).toContain('Static reachable only, NOT observed');expect(s).toContain('not counted as executed calls');});
+test('T8-052 created code frame identity',async()=>{const s=H.text(await frame('create',1));expect(s).toContain('Code created in this transaction');expect(s).toContain('Frame-time code identity unknown');});
+test('T8-053 reverted ancestor shows effects not committed',async()=>{const s=H.text(await frame('revertedancestor',1));expect(s).toMatch(/Reverted ancestor.*yes/);expect(s).toMatch(/Effects committed.*"no"/);});
+test('T8-054 deep tree ordinals across pages',async()=>{const h=await H.open(snap,'deep');await H.click(h,'poa8:tree');await H.click(h,'poa8:next');const p=H.text(await H.click(h,'poa8:next'));expect(p).toContain('Frames 21-26 of 26');expect(p).toContain('1'+'.1'.repeat(25)+' CALL');});
+test('T8-055 100-frame fixture: every frame opened via pages',async()=>{const h=await H.open(snap,'hundred');let ui=await H.click(h,'poa8:tree');const seen=new Set();
+ for(let p=0;p<10;p++){for(const n of H.buttons(ui))if(n.startsWith('poa8:frame:'))seen.add(n);if(p<9)ui=await H.click(h,'poa8:next');}
+ expect(seen.size).toBe(100);const f=await H.click(h,'poa8:frame:99');expect(H.text(f)).toContain('Frame 1.99');});
+test('T8-058 malformed args panel',async()=>{const s=H.text((await snap.onTransaction(H.tx('badargs'))).getInterface());expect(s).toContain('Preview response invalid: cannot verify');expect(s).not.toContain('deposit(uint256)');});
+test('T8-068 long calldata args bounded',async()=>{const f=await frame('hugeargs');const s=H.text(f);expect(s).toContain('(shortened)');expect(s).not.toContain('deep');expect(s.length).toBeLessThan(20000);});
+test('T8-070 Copyable holds full runtime hash',async()=>{const f=await frame('normal');expect(H.copyables(f)).toContain('0x'+'ab'.repeat(32));});
+test('T8-078 500-frame fixture navigable via 50 pages',async()=>{const h=await H.open(snap,'fivehundred');let ui=await H.click(h,'poa8:tree');for(let p=1;p<50;p++)ui=await H.click(h,'poa8:next');expect(H.text(ui)).toContain('Frames 491-500 of 500 · page 50 of 50');expect(H.buttons(ui)).not.toContain('poa8:next');});
+test('T8-083 long signature bounded with exact copy',async()=>{const f=await frame('longsig');const sig=H.copyables(f).find(v=>v.startsWith('swapExact'));expect(sig.length).toBeGreaterThan(1000);expect(H.text(f)).toContain('…');});

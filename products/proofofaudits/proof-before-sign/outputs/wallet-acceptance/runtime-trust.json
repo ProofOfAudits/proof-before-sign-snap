@@ -1,0 +1,24 @@
+{
+  "trustDomain": "poa-isolated-staging-acceptance",
+  "policyVersions": [
+    "poa_policy_v3"
+  ],
+  "signatureThreshold": 1,
+  "keys": [
+    {
+      "id": "poa-staging-runtime-v1",
+      "version": 1,
+      "algorithm": "Ed25519",
+      "publicKeyHex": "fe9a23277884eba783f8c0dc1599312dfe9485376c3853a9560b27e37ee157b3",
+      "status": "ACTIVE",
+      "activateAt": "2026-10-14T15:05:45.528077Z",
+      "retireAt": "2026-10-16T15:40:48Z",
+      "activateEpoch": 0,
+      "payloadType": "application/vnd.poa.runtime-proof.v1+json",
+      "chains": [
+        "1"
+      ],
+      "kmsKeyVersion": "projects/proof-of-audits-staging/locations/us-central1/keyRings/poa-staging/cryptoKeys/runtime/cryptoKeyVersions/1"
+    }
+  ]
+}

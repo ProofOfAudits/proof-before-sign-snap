@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "poa.tx-preview.response.v1",
+  "previewId": "pv_2169185a9c9b6722e81ccbdddf2ab6cb1522ae1ee5b244c38fb5917ebe091c50",
+  "previewInputHash": "0x6b128bceb7c81cce4a9740181b6e773039b648765bea050b756d5971ad1a3b86",
+  "anchor": {
+    "chainId": "1",
+    "blockNumber": "22036266",
+    "blockHash": "0xa1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "parentHash": "0xa0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+    "statePhase": "pre_block",
+    "tracerStateSemantics": "calibrated",
+    "timestampUnix": "1731318451",
+    "providerCapabilitiesId": "fixture-provider-1",
+    "reorgCheck": "stable_at_response"
+  },
+  "simulatedAtIso": "2026-11-11T12:00:00.000Z",
+  "outcome": "success",
+  "completeness": "full_evm_frames",
+  "assumptions": [
+    "TX_GAS_CONTEXT_ASSUMED"
+  ],
+  "frames": [
+    {
+      "frameId": "c20174360a267b73c3aec79be5d9cb6d6c4ac609f91ef0be719f1e48f89181da",
+      "traceAddress": [],
+      "depth": 0,
+      "callType": "CALL",
+      "from": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "to": "0x1111111111111111111111111111111111111111",
+      "logicalRootAddress": "0x1111111111111111111111111111111111111111",
+      "codeAddress": "0x1111111111111111111111111111111111111111",
+      "storageContextAddress": "0x1111111111111111111111111111111111111111",
+      "codeOrigin": "pinned_state",
+      "runtimeHash": "0xd003426e799329b8dca093f3bbab55a5e4e9f3c40160fc942068eef712ae88ad",
+      "codeProofRef": "code1:37a91b423299ea129c39aec2a51e19bc6583ddb14c92899ee6d466eeca389bd6",
+      "inputHash": "0xe69192e35c3c80e54ab30bad40c60461a9eb8e8627a3b5d9836ba58cfa80ef1a",
+      "inputPreview": "0x2fbebd38",
+      "selector": "0x2fbebd38",
+      "valueWei": "0",
+      "execution": "returned",
+      "revertedAncestor": false,
+      "effectsCommitted": "yes",
+      "codeResolution": "exact_runtime",
+      "functionResolution": {
+        "kind": "exact_verified_abi_selector_match",
+        "compilationId": "cmp1:fixture",
+        "functionId": "fn1:foo(uint256)",
+        "canonicalSignature": "foo(uint256)",
+        "selector": "0x2fbebd38",
+        "decodedArgs": [
+          "42"
+        ],
+        "confidenceReasons": [],
+        "proofRefs": [
+          "proof1:runtime",
+          "proof1:entry"
+        ]
+      },
+      "sourceAttributions": [],
+      "reasonCodes": [],
+      "classification": "contract"
+    }
+  ],
+  "counts": {
+    "observedEvmFrames": 1,
+    "externallyAbiResolvedFrames": 1,
+    "pcSourceRegions": 0,
+    "provenInternalEntries": 0,
+    "unresolvedFrameCode": 0
+  },
+  "evidenceQueryKeys": [
+    "4b56ed6f6238ace6e6838c7296e090c891c07549a19a4704201044a33f4e826d"
+  ],
+  "coverageEvaluation": "blocked_by_change_fence",
+  "providerInfo": {
+    "capabilityVersion": "8c0c1db33356a3959b44fa7c6884069be272d0e23f95a2fee1bda389baa69acc",
+    "tracer": "callTracer",
+    "traceHash": "0xa599ccf24baf591e2dd045fc473ac0461f519102053c38dc4c6f49ad60c9b7dc"
+  },
+  "errors": [],
+  "expiresAtIso": "2026-11-11T12:02:00.000Z",
+  "reasonCodes": [
+    "TASK5_FENCE_ACTIVE",
+    "TASK7_NOT_AVAILABLE",
+    "TX_GAS_CONTEXT_ASSUMED"
+  ]
+}
