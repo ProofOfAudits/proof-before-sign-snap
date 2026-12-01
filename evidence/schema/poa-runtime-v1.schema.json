@@ -1,0 +1,16 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"POA signed runtime payload v1",
+ "type":"object","additionalProperties":false,
+ "required":["schemaVersion","analysisId","requestBinding","transactionFingerprintSha256","chainId","analysisBlock","evidenceSnapshots","evidenceEpoch","controllerManifest","evidenceRootSha256","policyVersion","policy","executionGraphRootSha256","coverageDecisions","controlResult","overallResult","userState","weakestLink","warnings","proof","issuedAt","expiresAt","nonce"],
+ "properties":{
+  "schemaVersion":{"const":"poa-runtime-v1"},"analysisId":{"type":"string","format":"uuid"},
+  "requestBinding":{"type":"object","additionalProperties":false,"required":["target","value","calldataSha256"],"properties":{"target":{"type":"string","pattern":"^0x[a-f0-9]{40}$"},"value":{"type":"string"},"calldataSha256":{"$ref":"#/$defs/hash"}}},
+  "transactionFingerprintSha256":{"$ref":"#/$defs/hash"},"chainId":{"type":"string","pattern":"^[1-9][0-9]*$"},
+  "analysisBlock":{"type":["object","null"]},"evidenceSnapshots":{"type":"array","maxItems":10000},"evidenceEpoch":{"type":"integer","minimum":0},
+  "controllerManifest":{"type":"array"},"evidenceRootSha256":{"$ref":"#/$defs/hash"},"policyVersion":{"type":"string"},"policy":{"type":["object","null"]},
+  "executionGraphRootSha256":{"anyOf":[{"$ref":"#/$defs/hash"},{"type":"null"}]},"coverageDecisions":{"type":"array"},"controlResult":{"type":"object"},
+  "overallResult":{"type":"string"},"userState":{"enum":["VERIFIED","PARTIAL","CHANGED","NOT VERIFIED"]},"weakestLink":{"type":["string","null"]},"warnings":{"type":"array","items":{"type":"string"}},"proof":{"type":"object"},
+  "issuedAt":{"type":"string","format":"date-time"},"expiresAt":{"type":"string","format":"date-time"},"nonce":{"type":"string"}
+ },"$defs":{"hash":{"type":"string","pattern":"^[a-f0-9]{64}$"}}
+}
