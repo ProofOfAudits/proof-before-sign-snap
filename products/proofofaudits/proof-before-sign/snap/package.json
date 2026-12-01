@@ -1,6 +1,6 @@
 {
   "name": "@proofofaudits/proof-before-sign-snap",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "private": false,
   "description": "Transaction-specific review evidence before signing",
   "license": "Apache-2.0",

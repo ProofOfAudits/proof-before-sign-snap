@@ -15,7 +15,7 @@ export function CallEvidenceSummary({model}){
   <Row label="In audit scope"><Text>{text(String(c.inScope))}</Text></Row>
   <Row label="No audit found"><Text>{text(String(c.noAudit))}</Text></Row>
   <Row label="Not checked"><Text>{text(String(c.notChecked))}</Text></Row>
-  <Row label="Reviewers"><Text>{text(s.reviewers.join(', ')||'None named')}</Text></Row>
+  <Row label="Firms named across calls"><Text>{text(s.reviewers.join(', ')||'None named')}</Text></Row>
   <Text size="sm">{text('In audit scope means a public report names the file; the deployed code was not compared. Neither status is a Proof of Audits release (0 of 2 independent human reviewers).')}</Text>
   {!!s.excludedCount&&<Text size="sm">{text(s.excludedCount+' frames are precompiles or have no code and are not counted.')}</Text>}
   {!s.traceComplete&&<Text size="sm">{text('Some calls were not returned by the trace. They are Not checked.')}</Text>}
