@@ -2,7 +2,8 @@
 // Pure and deterministic. Callers pass a proof whose signature was already verified; this module checks the
 // field's exact shape and binds every call to the signed trace frames. Anything missing or malformed gives
 // {available:false}: every call is then Not checked and the verdict is unchanged. Nothing here is a release:
-// "Byte-for-byte match" and "In audit scope" are public-report evidence with 0 of 2 human reviewers.
+// "Audited, same code" and the other shown statuses are public-report evidence with 0 of 2 human reviewers.
+// The signed schema is unchanged: shownStatus() maps each signed call to the website's four statuses for display only.
 import {frameSelector} from './review-coverage.mjs';
 export const CALL_EVIDENCE_SCHEMA='poa-call-evidence-v1';
 export const CALL_EVIDENCE_METHOD='poa-call-evidence-rules-v1';
@@ -15,7 +16,40 @@ export const CALL_EVIDENCE_EXCLUDED_FIELDS=['index','address','reason'];
 export const CALL_EVIDENCE_STATUSES=['byte-match','in-scope','no-audit','not-checked'];
 export const CALL_EVIDENCE_REASONS=['evidence_data_unavailable','trace_unavailable','size_limit','evaluation_failed'];
 export const CALL_EVIDENCE_LIMITS={calls:1024,sourcesPerCall:8,quote:2000,note:1000,url:2048,text:512,bytes:262144};
-export const STATUS_LABELS={'byte-match':'Byte-for-byte match','in-scope':'In audit scope','no-audit':'No audit found','not-checked':'Not checked'};
+// The website's four statuses (frontend copy/evidencePanel.ts SHOWN_LABEL, GROUP_REASON, LIBRARY_TAG) plus External contract and Not checked.
+export const SHOWN_ORDER=['same-code','not-confirmed','earlier-version','no-report','external','not-checked'];
+export const SHOWN_LABELS={'same-code':'Audited, same code','not-confirmed':'Audit found, code not confirmed','earlier-version':'Audited earlier version, code changed','no-report':'No report found yet',external:'External contract','not-checked':'Not checked'};
+export const SHOWN_GLYPHS={'same-code':'✓','not-confirmed':'?','earlier-version':'◐','no-report':'⊘',external:'↗','not-checked':'○'};
+// Snap Text colour tokens (MetaMask Snaps SDK 9.3.0).
+export const SHOWN_COLORS={'same-code':'success','not-confirmed':'warning','earlier-version':'error','no-report':'error',external:'alternative','not-checked':'muted'};
+export const LIBRARY_TAG='Library';
+export const SHOWN_COUNT_KEY={'same-code':'sameCode','not-confirmed':'notConfirmed','earlier-version':'earlierVersion','no-report':'noReport',external:'external','not-checked':'notChecked'};
+// The analyzer's sentences (src/call-evidence.ts scopeCheckedNote, DRAFT_NOTE). The sameCode flag is never signed, so the note is the only signal.
+// test/call-evidence-view.test.mjs reads src/call-evidence.ts and fails if the analyzer wording changes.
+export const SAME_CODE_NOTES=['The deployed file is identical to the file at the reviewed commit.','The deployed file has the same code as the reviewed commit; only comments, whitespace, pragma, licence or imports differ.'];
+export const DRAFT_NOTE='The report that shows the same code is a draft report; no final version of it was found.';
+const FOLDER_BASES=['scope-folder','scope-imports','contract-named'];
+const REASON={'byte-match':'Byte-for-byte match','earlier-version':'Audited, code changed since','commit-not-public':'Audit reported, can\'t verify code',inferred:'Audit likely covers it',default:'Audit credit, code comparison not recorded yet'};
+// Display classification of one validated signed call: {key,reason,library}. Never claims same code the signed data cannot show.
+export function shownStatus(c){
+ const library=c.status==='in-scope'&&c.sources.some(s=>s.basis==='library-same-version');
+ if(c.status==='byte-match')return {key:'same-code',reason:REASON['byte-match'],library:false};
+ if(c.status==='in-scope'){
+  if(c.weak==='earlier-version')return {key:'earlier-version',reason:REASON['earlier-version'],library};
+  if(c.weak==='commit-not-public'||c.weak==='inferred')return {key:'not-confirmed',reason:REASON[c.weak]+(folderOnly(c)?FOLDER_EXTRA:''),library};
+  if(SAME_CODE_NOTES.some(n=>c.note.includes(n)))return {key:'same-code',reason:c.note.includes(DRAFT_NOTE)?'draft report':'',library};
+  return {key:'not-confirmed',reason:REASON.default+(folderOnly(c)?FOLDER_EXTRA:''),library};
+ }
+ if(c.protocolName===null)return {key:'external',reason:'',library:false};
+ return {key:c.status==='no-audit'?'no-report':'not-checked',reason:'',library:false};
+}
+const FOLDER_EXTRA=' · covered by a folder, import or contract name, not by the file name';
+const folderOnly=c=>c.sources.length>0&&c.sources.every(s=>FOLDER_BASES.includes(s.basis));
+export function shownCounts(calls){
+ const n={sameCode:0,notConfirmed:0,earlierVersion:0,noReport:0,external:0,notChecked:0,library:0};
+ for(const c of calls){const x=shownStatus(c);n[SHOWN_COUNT_KEY[x.key]]++;if(x.library)n.library++;}
+ return n;
+}
 // Weak credits (rule R5, the website's evidencePanel.ts WEAK_LABEL): optional `weak` on a scope source and on an in-scope
 // call whose credits are all weak. Absent on every other source and call, so proofs without weak credits are unchanged.
 export const WEAK_LABELS={'earlier-version':'an earlier version was reviewed','commit-not-public':'reviewed commit not public',inferred:'inferred'};
@@ -70,12 +104,12 @@ export function callEvidenceModel(proof){
  const used=new Set();
  for(const c of e.calls){const f=byIndex.get(c.index);if(!f||used.has(c.index)||lower(f.address)!==c.address||lower(f.context)!==c.context||frameSelector(f)!==c.selector)return invalid;used.add(c.index);}
  for(const x of e.excluded){const f=byIndex.get(x.index);if(!f||used.has(x.index)||lower(f.address)!==x.address)return invalid;used.add(x.index);}
- return {available:true,counts,reviewers:[...e.reviewers],calls:e.calls,excluded:e.excluded,traceComplete:e.traceComplete};
+ return {available:true,counts,shownCounts:shownCounts(e.calls),reviewers:[...e.reviewers],calls:e.calls,excluded:e.excluded,traceComplete:e.traceComplete};
 }
 // Compact, bounded summary for stored interface contexts: no per-call data.
 export function callEvidenceSummary(model){
  if(!model?.available)return {available:false,reason:model?.reason??'missing'};
- return {available:true,counts:{...model.counts},reviewers:[...model.reviewers],excludedCount:Array.isArray(model.excluded)?model.excluded.length:model.excludedCount??0,traceComplete:model.traceComplete};
+ return {available:true,counts:{...model.counts},shownCounts:model.shownCounts?{...model.shownCounts}:undefined,reviewers:[...model.reviewers],excludedCount:Array.isArray(model.excluded)?model.excluded.length:model.excludedCount??0,traceComplete:model.traceComplete};
 }
 const quote=q=>q.length<=180?q:q.slice(0,180)+'…';
 // How each source ties the file to the report (SourceBasis in src/call-evidence.ts), in the website's terms
@@ -86,7 +120,8 @@ const basisText=b=>b===null?'not recorded':Object.hasOwn(BASIS_TEXT,b)?BASIS_TEX
 export function callEvidenceRows(model){
  if(!model?.available||!Array.isArray(model.calls))return [];
  return model.calls.map(c=>{
-  const lines=[STATUS_LABELS[c.status]+(c.weak?' · '+WEAK_LABELS[c.weak]:'')+' · '+(c.firms.join(', ')||'No firm'),'Depth '+c.depth+' · '+c.callType+(c.success?'':' · reverted'),'Code '+c.address+(c.context!==c.address?' · storage '+c.context:''),c.note];
+  const x=shownStatus(c);
+  const lines=[SHOWN_GLYPHS[x.key]+' '+SHOWN_LABELS[x.key]+(x.library?' · '+LIBRARY_TAG:'')+' · '+(c.firms.join(', ')||'No firm'),...(x.reason?['Reason: '+x.reason]:[]),'Depth '+c.depth+' · '+c.callType+(c.success?'':' · reverted'),'Code '+c.address+(c.context!==c.address?' · storage '+c.context:''),c.note];
   for(const s of c.sources){
    lines.push(s.firm+', '+s.title+(s.dateLabel?', '+s.dateLabel:''),'Report: '+s.url,'Document SHA-256: '+s.documentSha256);
    // Per source, so a firm reads as naming this call's file under this basis and version, not as reviewing the transaction.
@@ -97,7 +132,7 @@ export function callEvidenceRows(model){
    else lines.push('Commit '+(s.reviewedCommit??'not established')+' · runtime '+(s.runtimeHash??'not established'));
   }
   if(c.sourcesOmitted>0)lines.push('+'+c.sourcesOmitted+' more sources in the Passport');
-  return {title:'↳ '.repeat(Math.min(c.depth,6))+'Call '+(c.index+1)+' · '+c.contractName+' · '+c.functionShort,lines:lines.filter(l=>l!==''),tone:c.status==='no-audit'||c.status==='not-checked'?'warning':'default'};
+  return {title:'↳ '.repeat(Math.min(c.depth,6))+'Call '+(c.index+1)+' · '+c.contractName+' · '+c.functionShort,lines:lines.filter(l=>l!==''),tone:['same-code','external'].includes(x.key)?'default':'warning'};
  });
 }
 const UNAVAILABLE_TEXT={
