@@ -10,7 +10,7 @@ import {validateProof,transactionPassport} from '../snap/src/validate.mjs';
 import {callEvidenceModel} from '../web/call-evidence-view.mjs';
 
 export const RULES_SCHEMA='poa-agent-rules-v1';
-export const CLIENT_VERSION='0.12.0';
+export const CLIENT_VERSION='0.13.0';
 const SCHEMA_HEADERS=['poa-runtime-v1+content-commitment-v1+firm-release-v1+call-evidence-v1','poa-runtime-v1+content-commitment-v1+firm-release-v1'];
 const DEFAULT_DEADLINE_MS=9000;
 // Transaction fields an agent may pass. Anything else (for example an "override" flag or embedded rules) denies.

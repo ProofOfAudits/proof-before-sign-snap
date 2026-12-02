@@ -1,5 +1,5 @@
 {
-  "version": "0.12.0",
+  "version": "0.13.0",
   "files": [
     {
       "path": ".gitignore",
@@ -13,7 +13,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "6337f49803035f0236e09cf046709878f60b6d7ac002a804f0cb2f8bc44c3610",
+      "sha256": "ce74454777fe5c2013db8ea91c57d3f642b97faa3a6b35f4a7b27ba9d5118470",
       "bytes": 1371
     },
     {
@@ -33,12 +33,12 @@
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/package-lock.json",
-      "sha256": "052b6a9e49fa42ebc5669d32ac735042c960c719e281828658eca98b187b2c93",
+      "sha256": "5d4bf52c45970845a6c820dacdc894e6e8908bfe2cc1330f973057c2ccbc03fa",
       "bytes": 295358
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/package.json",
-      "sha256": "fa74e351c53b2a727034617e1464c5bb6ffc91f099d14848bdf591da61273fb9",
+      "sha256": "fca6e0b484c781fdc5c807f9f3b59fcff44b399e3e2c28ab99d26d98ac55ad66",
       "bytes": 1158
     },
     {
@@ -118,7 +118,7 @@
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/snap.manifest.json",
-      "sha256": "443254799059ce72ba8fff385481bcaadd69e4b58bfae89f00600400fd1e9fb4",
+      "sha256": "c31ce4ab346498e8c5bdb80bf4bdebf2f1b661276518bbebc6fc2ce2dc18e297",
       "bytes": 961
     },
     {
@@ -133,8 +133,8 @@
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/src/call-evidence-view.jsx",
-      "sha256": "5405c1bb9ef43d65bfcfa7c4bc4c72be903ebe49f7d55bde1084cbb0c6d333d8",
-      "bytes": 1728
+      "sha256": "cf7ba025737ff0c4819fee7c57bd0599f0cd314f23026fec57bb81a330c0c600",
+      "bytes": 2590
     },
     {
       "path": "products/proofofaudits/proof-before-sign/snap/src/chain-names.mjs",
@@ -408,8 +408,8 @@
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/call-evidence-view.mjs",
-      "sha256": "86a12de202a0a4e7bdc599166016497352d9729782f900059a2fa56ed3f90914",
-      "bytes": 11865
+      "sha256": "2e81d61b59d97dc66fdd2a55da78a4590d2c4ddc00c18ec801802a24544a1847",
+      "bytes": 15494
     },
     {
       "path": "products/proofofaudits/proof-before-sign/web/call-instance-coverage.mjs",

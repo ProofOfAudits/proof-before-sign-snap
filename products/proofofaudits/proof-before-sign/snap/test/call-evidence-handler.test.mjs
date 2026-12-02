@@ -48,22 +48,26 @@ test('(a) old format with the real production signature: panel renders with the 
  assert.doesNotMatch(h.screen,/could not be authenticated/);assert.match(h.screen,/The server signature and this transaction match/);
  assert.match(h.screen,/Audit evidence by call/);assert.ok(h.screen.includes(UNAVAILABLE));assert.ok(h.screen.includes('This response carries no per-call audit evidence.'));
  assert.doesNotMatch(h.screen,/"label":"Calls checked"/);
- const audit=await h.click('poa-observation-section-audit');assert.doesNotMatch(audit,/Byte-for-byte match ·|In audit scope ·/);
+ const audit=await h.click('poa-observation-section-audit');assert.doesNotMatch(audit,/Audited, same code ·|Audit found, code not confirmed ·|In audit scope ·/);
 });
 test('(b) new format, dev-key signed: counts, reviewers and per-call rows with status and firm',async()=>{
  const h=await replay({code:testBundle,responses:[ok(newFormatBody)]});
  assert.equal(h.fetches.length,1);assert.equal(h.fetches[0].headers['x-poa-runtime-schema'],NEW_HEADER);
  assert.doesNotMatch(h.screen,/could not be authenticated/);assert.ok(!h.screen.includes(UNAVAILABLE));
- assert.equal(rowValue(h.screen,'Calls checked'),'14');assert.equal(rowValue(h.screen,'Byte-for-byte match'),'1');assert.equal(rowValue(h.screen,'In audit scope'),'5');
- assert.equal(rowValue(h.screen,'No audit found'),'4');assert.equal(rowValue(h.screen,'Not checked'),'4');assert.equal(rowValue(h.screen,'Firms named across calls'),FIRM_A+', '+FIRM_B);
- assert.match(h.screen,/Neither status is a Proof of Audits release \(0 of 2 independent human reviewers\)/);
+ assert.equal(rowValue(h.screen,'Calls checked'),'14');assert.equal(rowValue(h.screen,'Audited, same code'),'1');assert.equal(rowValue(h.screen,'Audit found, code not confirmed'),'5');
+ assert.equal(rowValue(h.screen,'Audited earlier version, code changed'),'0');assert.equal(rowValue(h.screen,'No report found yet'),'4');assert.equal(rowValue(h.screen,'Not checked'),'4');
+ assert.ok(h.screen.includes('1 of 14 calls audited, same code'));
+ for(const old of ['In audit scope','No audit found','was not compared','unaudited'])assert.ok(!h.screen.includes(old),old);assert.equal(rowValue(h.screen,'Firms named across calls'),FIRM_A+', '+FIRM_B);
+ assert.ok(h.screen.includes('is in its row under Audit evidence by call.'),'second sentence is not cut by safeText');
+ assert.match(h.screen,/None of these is a Proof of Audits release \(0 of 2 independent human reviewers\)/);
+ assert.ok(h.screen.includes('Only \\"Audited, same code\\" means a public report credits the file'));
  assert.match(h.screen,/\? NOT VERIFIED/,'the verdict is unchanged');
  const audit=await h.click('poa-observation-section-audit');
- assert.ok(audit.includes('Call 1 · InitializableImmutableAdminUpgradeabilityProxy'),'call 1 row');assert.ok(audit.includes('In audit scope · '+FIRM_A));
- assert.ok(audit.includes('↳ Call 2 · PoolInstance · supply'));assert.ok(audit.includes('Byte-for-byte match · '+FIRM_B+', '+FIRM_A));
- assert.ok(audit.includes('No audit found · No firm'));assert.match(audit,/audit · page 1 of 4/);
+ assert.ok(audit.includes('Call 1 · InitializableImmutableAdminUpgradeabilityProxy'),'call 1 row');assert.ok(audit.includes('? Audit found, code not confirmed · '+FIRM_A));
+ assert.ok(audit.includes('↳ Call 2 · PoolInstance · supply'));assert.ok(audit.includes('✓ Audited, same code · '+FIRM_B+', '+FIRM_A));
+ assert.ok(audit.includes('⊘ No report found yet · No firm'));assert.match(audit,/audit · page 1 of 4/);
  assert.doesNotMatch(audit,/"color":"success"/);
- const next=await h.click('poa-observation-next');assert.ok(next.includes('Not checked · No firm'));assert.match(next,/audit · page 2 of 4/);
+ const next=await h.click('poa-observation-next');assert.ok(next.includes('○ Not checked · No firm'));assert.match(next,/audit · page 2 of 4/);
 });
 test('(c) a 406 answer gets exactly one retry with the 0.10.0 header and a fresh nonce',async()=>{
  const first='11111111-1111-4111-8111-111111111111';

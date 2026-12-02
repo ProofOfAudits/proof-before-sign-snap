@@ -1,10 +1,10 @@
 {
   "schema": "poa-evidence-cases-v1",
   "version": "1.0.0",
-  "snapVersion": "0.12.0",
+  "snapVersion": "0.13.0",
   "outcomes": {
     "MATCH_SHOWN": "The panel shows review evidence that matches the live code for at least one component.",
-    "CALL_EVIDENCE_SHOWN": "The panel shows the per-call audit breakdown (calls checked, byte-for-byte match, in audit scope, no audit found, not checked) and leaves the verdict unchanged.",
+    "CALL_EVIDENCE_SHOWN": "The panel shows the per-call audit breakdown (calls checked, audited same code, audit found but code not confirmed, audited earlier version, no report found yet, not checked) and leaves the verdict unchanged.",
     "AUTHENTICATED_NO_MATCH": "The response is authenticated and bound to this transaction, and the panel shows that no review evidence matches (NOT VERIFIED or UNKNOWN).",
     "CHANGED_SHOWN": "The panel shows that the live code differs from the reviewed build.",
     "INCOMPLETE": "The panel shows that the execution path could not be established completely.",
@@ -200,8 +200,8 @@
       "expected": {
         "outcome": "CALL_EVIDENCE_SHOWN",
         "analyzeRequests": 1,
-        "mustShow": ["Audit evidence by call", "Neither status is a Proof of Audits release (0 of 2 independent human reviewers)", "? NOT VERIFIED"],
-        "rows": { "Calls checked": "14", "Byte-for-byte match": "1", "In audit scope": "5", "No audit found": "4", "Not checked": "4" }
+        "mustShow": ["Audit evidence by call", "None of these is a Proof of Audits release (0 of 2 independent human reviewers)", "? NOT VERIFIED"],
+        "rows": { "Calls checked": "14", "Audited, same code": "1", "Audit found, code not confirmed": "5", "Audited earlier version, code changed": "0", "No report found yet": "4", "Not checked": "4" }
       }
     },
     {
@@ -214,7 +214,7 @@
         "outcome": "CALL_EVIDENCE_SHOWN",
         "analyzeRequests": 1,
         "mustShow": ["? NOT VERIFIED"],
-        "rows": { "Calls checked": "14", "Byte-for-byte match": "14", "In audit scope": "0" }
+        "rows": { "Calls checked": "14", "Audited, same code": "14", "Audit found, code not confirmed": "0" }
       }
     },
     {

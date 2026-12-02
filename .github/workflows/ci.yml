@@ -75,7 +75,7 @@ jobs:
         run: node --test agent-rules/test/*.test.mjs
 
   reproduce:
-    name: Reproduce the 0.12.0 release
+    name: Reproduce the 0.13.0 release
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
