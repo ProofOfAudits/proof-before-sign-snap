@@ -1,4 +1,4 @@
-// @metamask/snaps-jest lifecycle e2e (FR-S12, design 3.6) for the locally built 0.12.0 Snap with test hooks
+// @metamask/snaps-jest lifecycle e2e (FR-S12, design 3.6) for the locally built 0.13.0 Snap with test hooks
 // (npm run test:e2e builds with POA_SNAP_TEST_HOOKS=1, then rebuilds the release bundle). Official simulated
 // execution environment, network served by e2e/review-fixture-server.mjs. Not an installed-MetaMask acceptance.
 const {spawn}=require('node:child_process');
@@ -24,8 +24,8 @@ test('install, onInstall and onUpdate dialogs, and the home page load in the off
   const install=snap.onInstall(),installUi=await install.getInterface();
   expect(text(installUi)).toContain('Proof Before Sign is ready.');await installUi.ok();await install;
   const update=snap.onUpdate(),updateUi=await update.getInterface();
-  expect(text(updateUi)).toContain('Proof Before Sign updated.');expect(text(updateUi)).toContain('Version 0.12.0');expect(text(updateUi)).toContain('Unlimited approvals');await updateUi.ok();await update;
-  const home=await snap.onHomePage();expect(text(home.getInterface())).toContain('Proof Before Sign');expect(text(home.getInterface())).toContain('0.12.0');
+  expect(text(updateUi)).toContain('Proof Before Sign updated.');expect(text(updateUi)).toContain('Version 0.13.0');expect(text(updateUi)).toContain('Unlimited approvals');await updateUi.ok();await update;
+  const home=await snap.onHomePage();expect(text(home.getInterface())).toContain('Proof Before Sign');expect(text(home.getInterface())).toContain('0.13.0');
 });
 test('the Snap execution environment provides AbortController and timers (test-only hook)',async()=>{
   const {request}=await installSnap();

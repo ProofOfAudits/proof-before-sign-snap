@@ -1,15 +1,15 @@
 {
   "schema": "poa-snap-release-hashes-v1",
   "package": "@proofofaudits/proof-before-sign-snap",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "license": "Apache-2.0",
   "apiOrigin": "https://proofofaudits.com",
   "passportOrigin": "https://proofofaudits.com",
   "npm": "11.4.2",
-  "manifestShasum": "H7qMWhjpEYTf51dd3F7VbiNAtFz7w/czupKlG3xqIUg=",
-  "bundleSha256": "a059bbc0234976f6953396bb1d5047b8b09b9561e2bf57247a5fb09fe0299bf1",
-  "archiveSha256": "0e3fb197d63a3b90cac6fdadcfa5863db5f04abffecdf9e5451e24ebb60339b1",
-  "archiveBytes": 89790,
-  "sourceCommit": "7129c7d7578cc55a9ce7ff065a529994230b08a4",
+  "manifestShasum": "aN3zioTGtmckABNE66wES0Y6VTW9ssiX9IyC/aiM0c8=",
+  "bundleSha256": "a5af9e5375d96cc71b688297fc13d14ca50e92221c0d406df4bf7b9748a009f0",
+  "archiveSha256": "929d5399d05e7b6378ab9ff159527ac4d08e77e2b7c382dfe8b36b65f238df49",
+  "archiveBytes": 90812,
+  "sourceCommit": "f5b39dde1ba8cc09536ef73ac428f3dbf479724a",
   "published": false
 }

@@ -8,11 +8,11 @@ const dir=fileURLToPath(new URL('..',import.meta.url));
 const read=async p=>readFile(resolve(dir,p));
 const EXACT={'endowment:lifecycle-hooks':{},snap_dialog:{},'endowment:transaction-insight':{maxRequestTime:10000},'endowment:signature-insight':{allowSignatureOrigin:false},'endowment:page-home':{},'endowment:network-access':{},snap_manageState:{}};
 const checksumOf=async(manifestText,bundle,icon)=>getSnapChecksum({manifest:new VirtualFile({value:manifestText,result:JSON.parse(manifestText),path:'snap.manifest.json'}),sourceCode:new VirtualFile({value:bundle,path:'dist/bundle.js'}),svgIcon:new VirtualFile({value:icon,path:'images/icon.svg'}),auxiliaryFiles:[],localizationFiles:[]});
-test('release permissions are exactly the 0.8.0 set (unchanged in 0.9.0, 0.9.1, 0.10.0, 0.11.0 and 0.12.0); version equals package.json',async()=>{
+test('release permissions are exactly the 0.8.0 set (unchanged in 0.9.0, 0.9.1, 0.10.0, 0.11.0, 0.12.0 and 0.13.0); version equals package.json',async()=>{
  const manifest=JSON.parse(await read('snap.manifest.json')),pkg=JSON.parse(await read('package.json'));
  assert.deepEqual(manifest.initialPermissions,EXACT);assert.equal(manifest.initialPermissions['endowment:transaction-insight'].allowTransactionOrigin,undefined);
  assert.deepEqual(JSON.parse(await read('scripts/release-permissions.json')),EXACT);
- assert.equal(manifest.version,'0.12.0');assert.equal(manifest.version,pkg.version);assert.equal(manifest.platformVersion,'9.3.0');
+ assert.equal(manifest.version,'0.13.0');assert.equal(manifest.version,pkg.version);assert.equal(manifest.platformVersion,'9.3.0');
 });
 test('manifest shasum equals snaps-utils getSnapChecksum over the same files',async()=>{
  const manifestText=String(await read('snap.manifest.json')),manifest=JSON.parse(manifestText);

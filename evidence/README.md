@@ -1,6 +1,6 @@
 # Proof Before Sign evidence contract
 
-This folder holds the versioned evidence schema, the labelled cases and the frozen mainnet test set for Proof Before Sign 0.12.0. Every file here is checked by CI (`.github/workflows/ci.yml`).
+This folder holds the versioned evidence schema, the labelled cases and the frozen mainnet test set for Proof Before Sign 0.13.0. Every file here is checked by CI (`.github/workflows/ci.yml`).
 
 ## How the check works
 
@@ -10,7 +10,7 @@ This folder holds the versioned evidence schema, the labelled cases and the froz
 4. The Snap verifies the signature against the public key embedded at build time (`runtime-trust.json`), checks that the response is bound to this exact transaction and nonce, that it has not expired, and that the evidence epoch has not gone backwards. Any failure shows "POA proof could not be authenticated" and no verdict.
 5. The panel then shows, from the signed facts only:
    - the verdict, which counts **released** review evidence only (VERIFIED, PARTIAL, CHANGED or NOT VERIFIED);
-   - for each call, in execution order, whether the deployed code is a byte-for-byte build of the reviewed commit, sits in a file that a public audit report names, has no audit found, or was not checked (`poa-call-evidence-v1`, Snap 0.12.0);
+   - for each call, in execution order, whether the deployed code is a byte-for-byte build of the reviewed commit, sits in a file that a public audit report names, has no audit found, or was not checked (`poa-call-evidence-v1`, Snap 0.13.0);
    - what is unknown: incomplete traces, unresolved proxies and missing facts stay unknown and never count as reviewed.
 
 Per-call rows are evidence, not a release. They never change the verdict (case `E02`).
